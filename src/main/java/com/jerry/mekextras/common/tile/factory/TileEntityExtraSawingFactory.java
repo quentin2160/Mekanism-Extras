@@ -5,13 +5,10 @@ import com.jerry.mekextras.common.block.attribute.ExtraAttribute;
 import com.jerry.mekextras.common.inventory.slot.ExtraFactoryInputInventorySlot;
 import com.jerry.mekextras.common.inventory.slot.ExtraFactoryOutputInventorySlot;
 import com.jerry.mekextras.common.tier.ExtraFactoryTier;
-
 import mekanism.api.IContentsListener;
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.api.recipes.SawmillRecipe;
 import mekanism.api.recipes.SawmillRecipe.ChanceOutput;
-import mekanism.api.recipes.book.SawingBookCategory;
-import mekanism.api.recipes.book.SawingBookCategory.SawingBookInfo;
 import mekanism.api.recipes.cache.CachedRecipe;
 import mekanism.api.recipes.cache.CachedRecipe.OperationTracker.RecipeError;
 import mekanism.api.recipes.cache.OneInputCachedRecipe;
@@ -35,26 +32,22 @@ import mekanism.common.recipe.lookup.monitor.FactoryRecipeCacheLookupMonitor;
 import mekanism.common.tile.machine.TileEntityPrecisionSawmill;
 import mekanism.common.upgrade.IUpgradeData;
 import mekanism.common.upgrade.SawmillUpgradeData;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup.Provider;
-import net.minecraft.util.context.ContextMap;
-import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-
 import org.jspecify.annotations.Nullable;
-
 import java.util.List;
 import java.util.Set;
+import mekanism.common.inventory.slot.OutputInventorySlot;
+import net.minecraft.core.HolderLookup;
 
 public class TileEntityExtraSawingFactory extends TileEntityExtraFactory<SawmillRecipe> implements ItemRecipeLookupHandler<SawmillRecipe> {
 
@@ -81,13 +74,11 @@ public class TileEntityExtraSawingFactory extends TileEntityExtraFactory<Sawmill
 
     protected final IInputHandler<Item, ItemStack>[] inputHandlers;
     protected final IOutputHandler<ChanceOutput>[] outputHandlers;
-    protected final RecipeContainers[] recipeContainers;
 
     public TileEntityExtraSawingFactory(Holder<Block> blockProvider, BlockPos pos, BlockState state) {
         ExtraFactoryTier tier = ExtraAttribute.getAdvancedTierNN(blockProvider, ExtraFactoryTier.class);
         inputHandlers = new IInputHandler[tier.processes];
         outputHandlers = new IOutputHandler[tier.processes];
-        recipeContainers = new RecipeContainers[tier.processes];
         super(blockProvider, pos, state, TRACKED_ERROR_TYPES, GLOBAL_ERROR_TYPES);
     }
 
@@ -102,12 +93,8 @@ public class TileEntityExtraSawingFactory extends TileEntityExtraFactory<Sawmill
                 updateSortingListener.onContentsChanged();
                 lookupMonitor.unpause();
             };
-            ExtraFactoryOutputInventorySlot outputSlot = ExtraFactoryOutputInventorySlot.at(tier, updateSortingAndUnpause, xPos, 57, Section.RESULT)
-                    .setOnTakeCheck(lookupMonitor);
-            ExtraFactoryOutputInventorySlot secondaryOutputSlot = ExtraFactoryOutputInventorySlot.at(tier, updateSortingAndUnpause, xPos, 77, Section.RESULT)
-                    .setOnTakeCheck(lookupMonitor);
-            // Note: As we are an item factory that has comparator's based on items we can just use the monitor as a
-            // listener directly
+            ExtraFactoryOutputInventorySlot outputSlot = ExtraFactoryOutputInventorySlot.at(tier, updateSortingAndUnpause, xPos, 57);
+            ExtraFactoryOutputInventorySlot secondaryOutputSlot = ExtraFactoryOutputInventorySlot.at(tier, updateSortingAndUnpause, xPos, 77);
             ExtraFactoryInputInventorySlot inputSlot = ExtraFactoryInputInventorySlot.create(this, i, outputSlot, secondaryOutputSlot, lookupMonitor, xPos, 13);
             int index = i;
             builder.addContainer(inputSlot).tracksWarnings(slot -> slot.warning(WarningType.NO_MATCHING_RECIPE, getWarningCheck(RecipeError.NOT_ENOUGH_INPUT, index)));
@@ -117,7 +104,6 @@ public class TileEntityExtraSawingFactory extends TileEntityExtraFactory<Sawmill
             inputHandlers[i] = InputHelper.getInputHandler(inputSlot, RecipeError.NOT_ENOUGH_INPUT);
             outputHandlers[i] = ExtraOutputHelper.getOutputHandler(outputSlot, RecipeError.NOT_ENOUGH_OUTPUT_SPACE, secondaryOutputSlot,
                     TileEntityPrecisionSawmill.NOT_ENOUGH_SPACE_SECONDARY_OUTPUT_ERROR);
-            recipeContainers[i] = new RecipeContainers(inputSlot, List.of(outputSlot, secondaryOutputSlot));
             processInfoSlots[i] = new ProcessInfo(i, inputSlot, outputSlot, secondaryOutputSlot);
         }
     }
@@ -145,13 +131,13 @@ public class TileEntityExtraSawingFactory extends TileEntityExtraFactory<Sawmill
 
     @Nullable
     @Override
-    protected RecipeHolder<SawmillRecipe> findRecipe(ItemResource fallbackInput, IInventorySlot outputSlot, @Nullable IInventorySlot secondaryOutputSlot) {
+    protected SawmillRecipe findRecipe(ItemResource fallbackInput, IInventorySlot outputSlot, @Nullable IInventorySlot secondaryOutputSlot) {
         ItemResource extra = secondaryOutputSlot == null ? ItemResource.EMPTY : secondaryOutputSlot.resource();
         return getRecipeType().getInputCache().findTypeBasedRecipe(level, fallbackInput, outputSlot.resource(), extra, CAN_OUTPUTS_STACK);
     }
 
     @Override
-    public IMekanismRecipeTypeProvider<SingleRecipeInput, SawingBookCategory, SawingBookInfo, SawmillRecipe, SingleItem<SawmillRecipe>> getRecipeType() {
+    public IMekanismRecipeTypeProvider<SingleRecipeInput, SawmillRecipe, SingleItem<SawmillRecipe>> getRecipeType() {
         return MekanismRecipeType.SAWING;
     }
 
@@ -162,18 +148,21 @@ public class TileEntityExtraSawingFactory extends TileEntityExtraFactory<Sawmill
 
     @Nullable
     @Override
-    public RecipeHolder<SawmillRecipe> getRecipe(int cacheIndex) {
+    public SawmillRecipe getRecipe(int cacheIndex) {
         return findFirstRecipe(inputHandlers[cacheIndex]);
     }
 
     @Override
-    public CachedRecipe<SawmillRecipe> createNewCachedRecipe(SawmillRecipe recipe, int cacheIndex, ContextMap recipeContext) {
-        return setCommonSettings(new OneInputCachedRecipe<>(recipe, recheckAllRecipeErrors[cacheIndex], inputHandlers[cacheIndex], outputHandlers[cacheIndex]), cacheIndex);
-    }
-
-    @Override
-    public RecipeContainers getRecipeContainers(int cacheIndex) {
-        return recipeContainers[cacheIndex];
+    public CachedRecipe<SawmillRecipe> createNewCachedRecipe(SawmillRecipe recipe, int cacheIndex) {
+        return new OneInputCachedRecipe<>(recipe, recheckAllRecipeErrors[cacheIndex], inputHandlers[cacheIndex], outputHandlers[cacheIndex])
+              .setErrorsChanged(errors -> errorTracker.onErrorsChanged(errors, cacheIndex))
+              .setCanHolderFunction(this::canFunction)
+              .setActive(active -> setActiveState(active, cacheIndex))
+              .setEnergyRequirements(energyContainer::getEnergyPerTick, energyContainer)
+              .setRequiredTicks(this::getTicksRequired)
+              .setOnFinish(this::markForSave)
+              .setOperatingTicksChanged(operatingTicks -> progress[cacheIndex] = operatingTicks)
+              .setBaselineMaxOperations(this::getOperationsPerTick);
     }
 
     @Override
@@ -187,8 +176,8 @@ public class TileEntityExtraSawingFactory extends TileEntityExtraFactory<Sawmill
     }
 
     @Override
-    public SawmillUpgradeData getUpgradeData(Provider provider) {
-        return new SawmillUpgradeData(provider, redstone, getControlType(), energyContainer, energySlot, recipeCacheLookupMonitors, inputSlots, outputSlots, isSorting(), getComponents(), problemPath());
+    public SawmillUpgradeData getUpgradeData(HolderLookup.Provider provider) {
+        return new SawmillUpgradeData(provider, redstone, getControlType(), energyContainer, progress, energySlot, inputSlots, outputSlots, isSorting(), getComponents(), problemPath());
     }
 
     // Methods relating to IComputerTile

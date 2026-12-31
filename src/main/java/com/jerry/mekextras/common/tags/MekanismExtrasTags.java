@@ -4,17 +4,14 @@ import com.jerry.mekextras.MekanismExtras;
 import com.jerry.mekextras.common.resource.BlockExtraResourceInfo;
 import com.jerry.mekextras.common.resource.ExtrasResource;
 
-import mekanism.api.MekanismRegistries.Keys;
+import mekanism.api.MekanismAPI;
 import mekanism.api.chemical.Chemical;
-import mekanism.api.upgrade.Upgrade;
 import mekanism.common.Mekanism;
 import mekanism.common.content.blocktype.FactoryType;
 import mekanism.common.resource.ResourceType;
 import mekanism.common.resource.ore.OreType;
-import mekanism.common.tags.MekanismTags;
 
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.BlockItemTagId;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -25,6 +22,7 @@ import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -36,59 +34,59 @@ public class MekanismExtrasTags {
 
         private BlockItems() {}
 
-        public static final Map<OreType, BlockItemTagId> ORES = new EnumMap<>(OreType.class);
-        public static final Map<BlockExtraResourceInfo, BlockItemTagId> PROCESSED_RESOURCE_BLOCKS = new EnumMap<>(BlockExtraResourceInfo.class);
-        public static final Map<FactoryType, BlockItemTagId> TIERED_FACTORIES = new EnumMap<>(FactoryType.class);
+        public static final Map<OreType, BlockItemTag> ORES = new HashMap<>();
+        public static final Map<BlockExtraResourceInfo, BlockItemTag> PROCESSED_RESOURCE_BLOCKS = new EnumMap<>(BlockExtraResourceInfo.class);
+        public static final Map<FactoryType, BlockItemTag> TIERED_FACTORIES = new EnumMap<>(FactoryType.class);
 
         static {
-            for (OreType ore : OreType.VALUES) {
+            for (OreType ore : OreType.values()) {
                 if (ore.getResource() instanceof ExtrasResource) {
-                    ORES.put(ore, Objects.requireNonNull(MekanismTags.BlockItems.ORES.get(ore)));
+                    ORES.put(ore, commonTag("ores/" + ore.getResource().getRegistrySuffix()));
                 }
             }
             for (BlockExtraResourceInfo resource : BlockExtraResourceInfo.values()) {
                 PROCESSED_RESOURCE_BLOCKS.put(resource, commonTag("storage_blocks/" + resource.getRegistrySuffix()));
             }
-            for (FactoryType factoryType : FactoryType.VALUES) {
-                TIERED_FACTORIES.put(factoryType, tag("factories/" + factoryType.getSerializedName()));
+            for (FactoryType factoryType : FactoryType.values()) {
+                TIERED_FACTORIES.put(factoryType, tag("factories/" + factoryType.getRegistryNameComponent()));
             }
         }
 
-        public static final BlockItemTagId ORES_IN_GROUND_BEDROCK = commonTag("ores_in_ground/bedrock");
-        public static final BlockItemTagId ORES_IN_GROUND_END_STONE = commonTag("ores_in_ground/end_stone");
+        public static final BlockItemTag ORES_IN_GROUND_BEDROCK = commonTag("ores_in_ground/bedrock");
+        public static final BlockItemTag ORES_IN_GROUND_END_STONE = commonTag("ores_in_ground/end_stone");
 
-        public static final BlockItemTagId FACTORIES = tag("factories");
+        public static final BlockItemTag FACTORIES = tag("factories");
 
-        public static final BlockItemTagId BINS = tag("bins");
-        public static final BlockItemTagId CHEMICAL_TANKS = tag("chemical_tanks");
-        public static final BlockItemTagId FLUID_TANKS = tag("fluid_tanks");
-        public static final BlockItemTagId ENERGY_CUBES = tag("energy_cubes");
-        public static final BlockItemTagId INDUCTION_CELLS = tag("induction_cells");
-        public static final BlockItemTagId INDUCTION_PROVIDERS = tag("induction_providers");
-        public static final BlockItemTagId RADIOACTIVE_WASTE_BARRELS = tag("radioactive_waste_barrels");
+        public static final BlockItemTag BINS = tag("bins");
+        public static final BlockItemTag CHEMICAL_TANKS = tag("chemical_tanks");
+        public static final BlockItemTag FLUID_TANKS = tag("fluid_tanks");
+        public static final BlockItemTag ENERGY_CUBES = tag("energy_cubes");
+        public static final BlockItemTag INDUCTION_CELLS = tag("induction_cells");
+        public static final BlockItemTag INDUCTION_PROVIDERS = tag("induction_providers");
+        public static final BlockItemTag RADIOACTIVE_WASTE_BARRELS = tag("radioactive_waste_barrels");
 
-        public static final BlockItemTagId TRANSMITTERS = tag("transmitters");
-        public static final BlockItemTagId HEAT_TRANSMITTERS = tag("transmitters/heat");
-        public static final BlockItemTagId ITEM_TRANSMITTERS = tag("transmitters/items");
-        public static final BlockItemTagId TIERED_ITEM_TRANSMITTERS = tag("transmitters/items/tiered");
-        public static final BlockItemTagId BUFFERED_TRANSMITTERS = tag("transmitters/buffered");
-        public static final BlockItemTagId ENERGY_TRANSMITTERS = tag("transmitters/energy");
-        public static final BlockItemTagId CHEMICAL_TRANSMITTERS = tag("transmitters/chemical");
-        public static final BlockItemTagId FLUID_TRANSMITTERS = tag("transmitters/fluid");
+        public static final BlockItemTag TRANSMITTERS = tag("transmitters");
+        public static final BlockItemTag HEAT_TRANSMITTERS = tag("transmitters/heat");
+        public static final BlockItemTag ITEM_TRANSMITTERS = tag("transmitters/items");
+        public static final BlockItemTag TIERED_ITEM_TRANSMITTERS = tag("transmitters/items/tiered");
+        public static final BlockItemTag BUFFERED_TRANSMITTERS = tag("transmitters/buffered");
+        public static final BlockItemTag ENERGY_TRANSMITTERS = tag("transmitters/energy");
+        public static final BlockItemTag CHEMICAL_TRANSMITTERS = tag("transmitters/chemical");
+        public static final BlockItemTag FLUID_TRANSMITTERS = tag("transmitters/fluid");
 
-        public static final BlockItemTagId STRUCTURES = tag("structures");
-        public static final BlockItemTagId STRUCTURES_MATRIX = tag("structures/matrix");
+        public static final BlockItemTag STRUCTURES = tag("structures");
+        public static final BlockItemTag STRUCTURES_MATRIX = tag("structures/matrix");
 
-        private static BlockItemTagId commonTag(String name) {
+        private static BlockItemTag commonTag(String name) {
             return tag(Identifier.fromNamespaceAndPath("c", name));
         }
 
-        private static BlockItemTagId tag(String name) {
+        private static BlockItemTag tag(String name) {
             return tag(MekanismExtras.rl(name));
         }
 
-        private static BlockItemTagId tag(Identifier tag) {
-            return BlockItemTagId.create(tag, tag);
+        private static BlockItemTag tag(Identifier tag) {
+            return BlockItemTag.create(tag);
         }
     }
 
@@ -100,7 +98,7 @@ public class MekanismExtrasTags {
 
         static {
             for (ExtrasResource resource : ExtrasResource.VALUES) {
-                for (ResourceType type : ResourceType.VALUES) {
+                for (ResourceType type : ResourceType.values()) {
                     if (resource.has(type)) {
                         String name = type.getBaseTagPath() + "/" + resource.getRegistrySuffix();
                         TagKey<Item> tagKey = type.isVanilla() || type == ResourceType.DUST ? commonTag(name) : ItemTags.create(Mekanism.rl(name));
@@ -183,20 +181,7 @@ public class MekanismExtrasTags {
         public static final TagKey<Chemical> SPECTRUM = tag("spectrum");
 
         private static TagKey<Chemical> tag(String name) {
-            return TagKey.create(Keys.CHEMICAL, MekanismExtras.rl(name));
-        }
-    }
-
-    public static class Upgrades {
-
-        private Upgrades() {}
-
-        public static final TagKey<Upgrade> EXTRA_MACHINE_UPGRADES = tag("upgrade_support/machine");
-        public static final TagKey<Upgrade> EXTRA_ADVANCED_MACHINE_UPGRADES = tag("upgrade_support/advanced_machine");
-        public static final TagKey<Upgrade> ELECTRIC_PUMP = tag("upgrade_support/electric_pump");
-
-        private static TagKey<Upgrade> tag(String name) {
-            return TagKey.create(Keys.UPGRADES, MekanismExtras.rl(name));
+            return TagKey.create(MekanismAPI.CHEMICAL_REGISTRY_NAME, MekanismExtras.rl(name));
         }
     }
 }

@@ -1,6 +1,5 @@
 {
   "type": "mekanism:enriching",
-  "experience": 1.0,
   "input": {
     "count": 1,
     "ingredient": "#c:dusts/radiance"

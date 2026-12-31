@@ -16,7 +16,7 @@ import java.util.function.IntConsumer;
 
 /// Mekanism tracks the chemical cost of the whole batch. The per-operation usage multiplier
 /// needs the amount consumed by a single item, including when resuming a saved recipe.
-public final class StackableItemStackConstantChemicalToObjectCachedRecipe<OUTPUT, RECIPE extends ItemStackChemicalToObjectRecipe<OUTPUT, ?, ?>>
+public final class StackableItemStackConstantChemicalToObjectCachedRecipe<OUTPUT, RECIPE extends ItemStackChemicalToObjectRecipe<OUTPUT>>
                                                                          extends ItemStackConstantChemicalToObjectCachedRecipe<OUTPUT, RECIPE> {
 
     private final BatchUsage usage;

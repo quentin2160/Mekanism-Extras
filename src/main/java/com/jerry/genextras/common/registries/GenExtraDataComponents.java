@@ -9,8 +9,6 @@ import mekanism.api.text.EnumColor;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.registration.MekanismDeferredHolder;
 import mekanism.common.registration.impl.DataComponentDeferredRegister;
-import mekanism.common.registries.MekanismDataComponents;
-import mekanism.common.util.ItemTooltipUtils;
 import mekanism.generators.common.GeneratorsLang;
 
 import net.minecraft.core.component.DataComponentType;
@@ -27,7 +25,8 @@ public class GenExtraDataComponents {
     public static final MekanismDeferredHolder<DataComponentType<?>, DataComponentType<NaquadahReactorLogic>> NAQUADAH_LOGIC_TYPE = GEN_EXTRA_DATA_COMPONENTS.simple("naquadah_logic",
             builder -> builder.persistent(NaquadahReactorLogic.CODEC)
                     .networkSynchronized(NaquadahReactorLogic.STREAM_CODEC));
-    public static final MekanismDeferredHolder<DataComponentType<?>, DataComponentType<Unit>> NAQUADAH_REACTION_STARTER = GEN_EXTRA_DATA_COMPONENTS.registerUnit("naquadah_reaction_starter");
+    public static final MekanismDeferredHolder<DataComponentType<?>, DataComponentType<Unit>> NAQUADAH_REACTION_STARTER = GEN_EXTRA_DATA_COMPONENTS.simple("naquadah_reaction_starter",
+            builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
 
     public static void register(IEventBus modEventBus) {
         GEN_EXTRA_DATA_COMPONENTS.register(modEventBus);
@@ -35,12 +34,15 @@ public class GenExtraDataComponents {
     }
 
     private static void registerTooltipAppenders(RegisterTooltipAppendersEvent event) {
-        event.registerComponentAppenderAfter(NAQUADAH_REACTION_STARTER, MekanismDataComponents.ATTACHED_CHEMICALS.get(), ItemTooltipUtils.createSimpleAppender(NAQUADAH_REACTION_STARTER, (stack, _, _, _, _, _, builder) -> {
+        event.registerComponentAppenderBeforeAll(NAQUADAH_REACTION_STARTER, (stack, _, display, _, _, builder) -> {
+            if (!stack.has(NAQUADAH_REACTION_STARTER) || !display.shows(NAQUADAH_REACTION_STARTER.get())) {
+                return;
+            }
             if (NaquadahReactorMultiblockData.isReadyForReaction(Capabilities.CHEMICAL.getQueryOnlyCapability(stack))) {
                 builder.accept(GeneratorsLang.READY_FOR_REACTION.translateColored(EnumColor.DARK_GREEN));
             } else {
                 builder.accept(GeneratorsLang.INSUFFICIENT_FUEL.translateColored(EnumColor.DARK_RED));
             }
-        }));
+        });
     }
 }

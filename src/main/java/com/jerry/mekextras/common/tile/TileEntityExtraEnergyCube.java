@@ -3,7 +3,6 @@ package com.jerry.mekextras.common.tile;
 import com.jerry.mekextras.common.block.attribute.ExtraAttribute;
 import com.jerry.mekextras.common.capabilities.energy.ExtraEnergyCubeEnergyContainer;
 import com.jerry.mekextras.common.tier.ExtraEnergyCubeTier;
-
 import mekanism.api.IContentsListener;
 import mekanism.api.RelativeSide;
 import mekanism.api.SerializationConstants;
@@ -32,13 +31,11 @@ import mekanism.common.tile.prefab.TileEntityConfigurableMachine;
 import mekanism.common.upgrade.EnergyCubeUpgradeData;
 import mekanism.common.upgrade.IUpgradeData;
 import mekanism.common.util.MekanismUtils;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter.ScopedCollector;
-import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -46,8 +43,9 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-
 import org.jetbrains.annotations.UnknownNullability;
+import mekanism.common.util.EnumUtils;
+import net.minecraft.util.ProblemReporter;
 
 public class TileEntityExtraEnergyCube extends TileEntityConfigurableMachine {
 
@@ -83,7 +81,7 @@ public class TileEntityExtraEnergyCube extends TileEntityConfigurableMachine {
     @Override
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSideWithItemConfig(this);
-        builder.addContainer(dischargeSlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 17, 35, Section.INPUT));
+        builder.addContainer(dischargeSlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 17, 35));
         builder.addContainer(chargeSlot = EnergyInventorySlot.drain(energyContainer, listener, 143, 35));
         dischargeSlot.setSlotOverlay(SlotOverlay.MINUS);
         chargeSlot.setSlotOverlay(SlotOverlay.PLUS);
@@ -109,7 +107,7 @@ public class TileEntityExtraEnergyCube extends TileEntityConfigurableMachine {
 
     @Override
     public int getRedstoneLevel() {
-        return MekanismUtils.redstoneLevelFromContents(energyContainer);
+        return MekanismUtils.redstoneLevelFromContents(energyContainer.getAmountAsLong(), energyContainer.getCapacityAsLong());
     }
 
     @Override
@@ -158,16 +156,16 @@ public class TileEntityExtraEnergyCube extends TileEntityConfigurableMachine {
     @Override
     public void handleUpdateTag(ValueInput input) {
         ConfigInfo config = getConfig().getConfig(TransmissionType.ENERGY);
-        DataType[] currentConfig = new DataType[RelativeSide.VALUES.size()];
+        DataType[] currentConfig = new DataType[EnumUtils.SIDES.length];
         if (config != null) {
-            for (RelativeSide side : RelativeSide.VALUES) {
+            for (RelativeSide side : EnumUtils.SIDES) {
                 currentConfig[side.ordinal()] = config.getDataType(side);
             }
         }
         super.handleUpdateTag(input);
-        prevScale = input.getFloatOr(SerializationConstants.SCALE, 0);
+        prevScale = input.getFloatOr(SerializationConstants.SCALE, prevScale);
         if (config != null) {
-            for (RelativeSide side : RelativeSide.VALUES) {
+            for (RelativeSide side : EnumUtils.SIDES) {
                 if (currentConfig[side.ordinal()] != config.getDataType(side)) {
                     // Only update the model data if at least one side had the config change
                     updateModelData();
@@ -183,8 +181,8 @@ public class TileEntityExtraEnergyCube extends TileEntityConfigurableMachine {
         if (config == null) {// Should not happen but validate it anyway
             return super.getModelData();
         }
-        CubeSideState[] sideStates = new CubeSideState[RelativeSide.VALUES.size()];
-        for (RelativeSide side : RelativeSide.VALUES) {
+        CubeSideState[] sideStates = new CubeSideState[EnumUtils.SIDES.length];
+        for (RelativeSide side : EnumUtils.SIDES) {
             CubeSideState state = CubeSideState.INACTIVE;
             ISlotInfo slotInfo = config.getSlotInfo(side);
             if (slotInfo != null) {

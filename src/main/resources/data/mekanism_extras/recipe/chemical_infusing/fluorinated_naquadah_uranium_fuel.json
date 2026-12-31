@@ -1,9 +1,8 @@
 {
   "type": "mekanism:chemical_infusing",
-  "experience": 0.0009,
   "left_input": {
     "amount": 1,
-    "ingredient": "mekanism:uranium_hexafluoride"
+    "chemical": "mekanism:uranium_hexafluoride"
   },
   "output": {
     "amount": 2,
@@ -11,6 +10,6 @@
   },
   "right_input": {
     "amount": 1,
-    "ingredient": "mekanism_extras:naquadah_hexafluoride"
+    "chemical": "mekanism_extras:naquadah_hexafluoride"
   }
 }

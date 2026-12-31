@@ -18,7 +18,7 @@ import mekanism.common.registration.impl.ContainerTypeRegistryObject;
 import mekanism.common.registration.impl.TileEntityTypeRegistryObject;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.world.phys.Vec3;
+import mekanism.common.lib.math.Pos3D;
 
 import java.util.function.Supplier;
 
@@ -42,7 +42,7 @@ public class ExtraFactory<TILE extends TileEntityExtraFactory<?>> extends ExtraF
     private void setMachineData(ExtraFactoryTier tier) {
         setFrom(origMachine, AttributeSound.class, AttributeFactoryType.class, AttributeUpgradeSupport.class);
         AttributeEnergy original = origMachine.getOrThrow(AttributeEnergy.class);
-        add(new ScaledEnergy(original::getUsage, original::getBaseTicksRequired, ticks -> ticks * tier.processes));
+        add(new AttributeEnergy(original::getUsage, () -> (long) original.getUsage() * TileEntityExtraFactory.BASE_TICKS_REQUIRED * tier.processes));
     }
 
     public static class ExtraFactoryBuilder<FACTORY extends ExtraFactory<TILE>, TILE extends TileEntityExtraFactory<?>, T extends ExtraMachineBuilder<FACTORY, TILE, T>>
@@ -61,7 +61,7 @@ public class ExtraFactory<TILE extends TileEntityExtraFactory<?>> extends ExtraF
                 case SMELTING, ENRICHING, CRUSHING, COMBINING, SAWING -> AttributeSideConfig.ELECTRIC_MACHINE;
                 case COMPRESSING, INJECTING, PURIFYING, INFUSING -> AttributeSideConfig.ADVANCED_ELECTRIC_MACHINE;
             });
-            builder.replace(new AttributeParticleFX().addDense(ParticleTypes.SMOKE, 5, rand -> new Vec3(
+            builder.replace(new AttributeParticleFX().addDense(ParticleTypes.SMOKE, 5, rand -> new Pos3D(
                     rand.nextFloat() * 0.7F - 0.3F,
                     rand.nextFloat() * 0.1F + 0.7F,
                     rand.nextFloat() * 0.7F - 0.3F)));

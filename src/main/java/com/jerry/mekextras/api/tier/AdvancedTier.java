@@ -80,7 +80,6 @@ public enum AdvancedTier implements StringRepresentable, SupportsColorMap {
         textColor = TextColor.fromRgb(argb);
     }
 
-    @Override
     public TextColor getTextColor() {
         return textColor;
     }

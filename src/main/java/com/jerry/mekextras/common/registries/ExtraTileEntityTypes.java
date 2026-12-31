@@ -24,7 +24,6 @@ import mekanism.common.Mekanism;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.content.blocktype.FactoryType;
 import mekanism.common.integration.computer.ComputerCapabilityHelper;
-import mekanism.common.item.block.MekanismBlockItem;
 import mekanism.common.registration.impl.BlockRegistryObject;
 import mekanism.common.registration.impl.TileEntityTypeDeferredRegister;
 import mekanism.common.registration.impl.TileEntityTypeDeferredRegister.BlockEntityTypeBuilder;
@@ -36,7 +35,6 @@ import mekanism.common.tile.transmitter.TileEntityTransmitter;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -66,7 +64,7 @@ public class ExtraTileEntityTypes {
     }
 
     private static void registerFactory(ExtraFactoryTier tier, FactoryType type, BlockEntityFactory<? extends TileEntityExtraFactory<?>> factoryConstructor) {
-        BlockRegistryObject<BlockExtraFactory<?>, MekanismBlockItem> block = ExtraBlocks.getExtraFactory(tier, type);
+        BlockRegistryObject<BlockExtraFactory<?>, ?> block = ExtraBlocks.getExtraFactory(tier, type);
         TileEntityTypeRegistryObject<? extends TileEntityExtraFactory<?>> tileRO = EXTRA_TILE_ENTITY_TYPES.mekBuilder(block, (pos, state) -> factoryConstructor.create(block, pos, state))
                 .clientTicker(TileEntityMekanism::tickClient)
                 .serverTicker(TileEntityMekanism::tickServer)
@@ -130,7 +128,7 @@ public class ExtraTileEntityTypes {
     public static final TileEntityTypeRegistryObject<TileEntityExtraChemicalTank> COSMIC_CHEMICAL_TANK = registerChemicalTank(ExtraBlocks.COSMIC_CHEMICAL_TANK);
     public static final TileEntityTypeRegistryObject<TileEntityExtraChemicalTank> INFINITE_CHEMICAL_TANK = registerChemicalTank(ExtraBlocks.INFINITE_CHEMICAL_TANK);
 
-    private static TileEntityTypeRegistryObject<TileEntityExtraChemicalTank> registerChemicalTank(BlockRegistryObject<?, MekanismBlockItem> block) {
+    private static TileEntityTypeRegistryObject<TileEntityExtraChemicalTank> registerChemicalTank(BlockRegistryObject<?, ?> block) {
         return EXTRA_TILE_ENTITY_TYPES.mekBuilder(block, (pos, state) -> new TileEntityExtraChemicalTank(block, pos, state))
                 .serverTicker(TileEntityMekanism::tickServer)
                 .withSimple(Capabilities.CONFIG_CARD)
@@ -142,7 +140,7 @@ public class ExtraTileEntityTypes {
     public static final TileEntityTypeRegistryObject<TileEntityLargeCapRadioactiveWasteBarrel> COSMIC_RADIOACTIVE_WASTE_BARREL = registryWasteBarrel(ExtraBlocks.COSMIC_RADIOACTIVE_WASTE_BARREL);
     public static final TileEntityTypeRegistryObject<TileEntityLargeCapRadioactiveWasteBarrel> INFINITE_RADIOACTIVE_WASTE_BARREL = registryWasteBarrel(ExtraBlocks.INFINITE_RADIOACTIVE_WASTE_BARREL);
 
-    private static TileEntityTypeRegistryObject<TileEntityLargeCapRadioactiveWasteBarrel> registryWasteBarrel(BlockRegistryObject<?, BlockItem> block) {
+    private static TileEntityTypeRegistryObject<TileEntityLargeCapRadioactiveWasteBarrel> registryWasteBarrel(BlockRegistryObject<?, ?> block) {
         return EXTRA_TILE_ENTITY_TYPES.mekBuilder(block, (pos, state) -> new TileEntityLargeCapRadioactiveWasteBarrel(block, pos, state))
                 .serverTicker(TileEntityMekanism::tickServer)
                 .build();

@@ -6,7 +6,8 @@
     "fluid": "mekanism_extras:polonium-208",
     "textures": {
       "base": "minecraft:item/bucket",
-      "fluid": "neoforge:item/mask/bucket_fluid"
+      "fluid": "neoforge:item/mask/bucket_fluid",
+      "particle": "minecraft:item/bucket"
     }
   }
 }

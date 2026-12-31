@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.function.Predicate;
+import net.neoforged.neoforge.fluids.FluidType;
 
 @Pseudo
 @Mixin(value = TurbineMultiblockData.class, remap = false)
@@ -43,7 +44,7 @@ public abstract class MixinTurbineMultiblockData {
     // Change the amount before the transaction compares requested and inserted quantities.
     @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Ljava/lang/Math;min(II)I"))
     private int mekextras$condensateAmount(int amount, @Share("polonium") LocalBooleanRef polonium) {
-        return polonium.get() ? amount / FluidInstance.BUCKET_VOLUME : amount;
+        return polonium.get() ? amount / FluidType.BUCKET_VOLUME : amount;
     }
 
     @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/transfer/fluid/FluidResource;of(Lnet/minecraft/world/level/material/Fluid;)Lnet/neoforged/neoforge/transfer/fluid/FluidResource;"))

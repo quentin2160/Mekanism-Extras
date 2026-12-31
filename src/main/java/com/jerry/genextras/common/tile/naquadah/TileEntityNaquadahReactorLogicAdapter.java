@@ -4,7 +4,6 @@ import com.jerry.genextras.common.content.naquadah.NaquadahReactorMultiblockData
 import com.jerry.genextras.common.registries.GenExtraBlocks;
 import com.jerry.genextras.common.registries.GenExtraDataComponents;
 import com.jerry.genextras.common.tile.naquadah.TileEntityNaquadahReactorLogicAdapter.NaquadahReactorLogic;
-
 import mekanism.api.SerializationConstants;
 import mekanism.api.text.EnumColor;
 import mekanism.api.text.IHasTranslationKey.IHasEnumNameTranslationKey;
@@ -18,7 +17,6 @@ import mekanism.generators.common.GeneratorsLang;
 import mekanism.generators.common.base.IReactorLogic;
 import mekanism.generators.common.base.IReactorLogicMode;
 import mekanism.generators.common.registries.GeneratorsDataComponents;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
@@ -39,16 +37,15 @@ import net.minecraft.world.level.redstone.Redstone;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.event.EventHooks;
-
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import org.jetbrains.annotations.Unmodifiable;
-import org.jspecify.annotations.Nullable;
-
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.IntFunction;
+import mekanism.common.util.NBTUtils;
+import mekanism.generators.common.tile.fusion.TileEntityFusionReactorLogicAdapter.FusionReactorLogic;
 
 public class TileEntityNaquadahReactorLogicAdapter extends TileEntityNaquadahReactorCasing implements IReactorLogic<NaquadahReactorLogic>, IHasMode {
 
@@ -74,27 +71,20 @@ public class TileEntityNaquadahReactorLogicAdapter extends TileEntityNaquadahRea
                 level.updateNeighbourForOutputSignal(getBlockPos(), state.getBlock());
             } else if (!EventHooks.onNeighborNotify(level, worldPosition, state, EnumSet.of(side), false).isCanceled()) {
                 BlockPos toUpdate = worldPosition.relative(side);
-                level.neighborChanged(toUpdate, state.getBlock(), null);
-                level.updateNeighborsAtExceptFromFacing(toUpdate, state.getBlock(), side.getOpposite(), null);
+                level.getBlockState(toUpdate).onNeighborChange(level, toUpdate, worldPosition);
+                //TODO - 26.1: check weak power updates, updateNeighbourForOutputSignal does some cascading extra stuff
             }
             prevOutputting = outputting;
         }
         return needsPacket;
     }
 
-    public int getRedstoneLevel(@Nullable Direction side) {
-        if (level != null && !level.isClientSide()) {
-            if (side == null || getMultiblock().isPositionOutsideBounds(worldPosition.relative(side))) {
-                if (checkMode()) {
-                    return Redstone.SIGNAL_MAX;
-                }
-            }
-        }
-        return Redstone.SIGNAL_NONE;
+    public int getRedstoneLevel(Direction side) {
+        return !isRemote() && getMultiblock().isPositionOutsideBounds(worldPosition.relative(side)) && checkMode() ? Redstone.SIGNAL_MAX : Redstone.SIGNAL_NONE;
     }
 
     public boolean checkMode() {
-        if (level != null && level.isClientSide()) {
+        if (isRemote()) {
             return prevOutputting;
         }
         NaquadahReactorMultiblockData multiblock = getMultiblock();
@@ -168,9 +158,8 @@ public class TileEntityNaquadahReactorLogicAdapter extends TileEntityNaquadahRea
     }
 
     @Override
-    @Unmodifiable
-    public List<NaquadahReactorLogic> getModes() {
-        return NaquadahReactorLogic.VALUES;
+    public NaquadahReactorLogic[] getModes() {
+        return NaquadahReactorLogic.values();
     }
 
     @ComputerMethod(nameOverride = "setLogicMode")

@@ -1,6 +1,5 @@
 {
   "type": "mekanism:rotary",
-  "experience": 0.000100000005,
   "fluid_input": {
     "amount": 1,
     "ingredient": "mekanism_extras:naquadah_hexafluoride"
@@ -11,7 +10,7 @@
   },
   "chemical_input": {
     "amount": 1,
-    "ingredient": "mekanism_extras:naquadah_hexafluoride"
+    "chemical": "mekanism_extras:naquadah_hexafluoride"
   },
   "chemical_output": {
     "amount": 1,

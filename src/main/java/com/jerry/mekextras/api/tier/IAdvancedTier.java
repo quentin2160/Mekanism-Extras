@@ -3,8 +3,10 @@ package com.jerry.mekextras.api.tier;
 import mekanism.api.tier.BaseTier;
 import mekanism.api.tier.ITier;
 
+import net.minecraft.util.StringRepresentable;
+
 /// Associates each Extras machine or material with its own progression and the corresponding Mekanism tier.
-public interface IAdvancedTier extends ITier {
+public interface IAdvancedTier extends ITier, StringRepresentable {
 
     /// Returns the Extras level used by tier installers, names and colors.
     AdvancedTier getAdvanceTier();

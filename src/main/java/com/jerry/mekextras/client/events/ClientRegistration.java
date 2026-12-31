@@ -12,7 +12,6 @@ import com.jerry.genextras.common.registries.GenExtraBlocks;
 import com.jerry.genextras.common.registries.GenExtraFluids;
 
 import mekanism.client.ClientRegistrationUtil;
-import mekanism.client.render.item.GenericBarDecorator;
 import mekanism.client.render.item.TransmitterTypeDecorator;
 import mekanism.common.tile.transmitter.LogisticalTransporterBlockTintSource;
 
@@ -57,10 +56,6 @@ public class ClientRegistration {
 
     @SubscribeEvent
     public static void registerItemDecorations(RegisterItemDecorationsEvent event) {
-        ClientRegistrationUtil.registerDecorators(event, GenericBarDecorator.builder().vertical().showChemical().build(),
-                ExtraBlocks.ABSOLUTE_CHEMICAL_TANK, ExtraBlocks.SUPREME_CHEMICAL_TANK, ExtraBlocks.COSMIC_CHEMICAL_TANK, ExtraBlocks.INFINITE_CHEMICAL_TANK);
-        ClientRegistrationUtil.registerDecorators(event, GenericBarDecorator.builder().vertical().showEnergy().build(),
-                ExtraBlocks.ABSOLUTE_ENERGY_CUBE, ExtraBlocks.SUPREME_ENERGY_CUBE, ExtraBlocks.COSMIC_ENERGY_CUBE, ExtraBlocks.INFINITE_ENERGY_CUBE);
         TransmitterTypeDecorator.registerDecorators(event, ExtraBlocks.ABSOLUTE_PRESSURIZED_TUBE, ExtraBlocks.SUPREME_PRESSURIZED_TUBE,
                 ExtraBlocks.COSMIC_PRESSURIZED_TUBE, ExtraBlocks.INFINITE_PRESSURIZED_TUBE, ExtraBlocks.ABSOLUTE_THERMODYNAMIC_CONDUCTOR,
                 ExtraBlocks.SUPREME_THERMODYNAMIC_CONDUCTOR, ExtraBlocks.COSMIC_THERMODYNAMIC_CONDUCTOR, ExtraBlocks.INFINITE_THERMODYNAMIC_CONDUCTOR,

@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "group": "mekanism_extras:ingot_naquadah",
   "key": {
     "#": "#c:nuggets/naquadah",
     "P": "mekanism_extras:nugget_naquadah"
@@ -13,5 +12,6 @@
   "result": {
     "count": 1,
     "id": "mekanism_extras:ingot_naquadah"
-  }
+  },
+  "category": "misc"
 }

@@ -1,18 +1,14 @@
 package com.jerry.mekextras.common.tile.factory;
 
 import com.jerry.mekextras.common.inventory.slot.StackableInputInventorySlot;
-
 import mekanism.api.IContentsListener;
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.api.recipes.CombinerRecipe;
-import mekanism.api.recipes.book.CombiningBookCategory;
-import mekanism.api.recipes.book.CombiningBookCategory.CombiningBookInfo;
 import mekanism.api.recipes.cache.CachedRecipe;
 import mekanism.api.recipes.cache.CachedRecipe.OperationTracker.RecipeError;
 import mekanism.api.recipes.cache.TwoInputCachedRecipe;
 import mekanism.api.recipes.inputs.IInputHandler;
 import mekanism.api.recipes.inputs.InputHelper;
-import mekanism.api.recipes.vanilla_input.BiItemRecipeInput;
 import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
 import mekanism.client.recipe_viewer.type.RecipeViewerRecipeType;
 import mekanism.common.Mekanism;
@@ -28,12 +24,9 @@ import mekanism.common.recipe.lookup.cache.DoubleInputRecipeCache.CheckRecipeTyp
 import mekanism.common.recipe.lookup.cache.InputRecipeCache.DoubleItem;
 import mekanism.common.upgrade.CombinerUpgradeData;
 import mekanism.common.upgrade.IUpgradeData;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup.Provider;
-import net.minecraft.util.context.ContextMap;
-import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -41,14 +34,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-
 import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.Nullable;
-
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.crafting.RecipeInput;
 
-public class TileEntityExtraCombiningFactory extends TileEntityExtraItemToItemFactory<CombiningBookCategory, CombiningBookInfo, CombinerRecipe> implements DoubleItemRecipeLookupHandler<CombinerRecipe> {
+public class TileEntityExtraCombiningFactory extends TileEntityExtraItemToItemFactory<CombinerRecipe> implements DoubleItemRecipeLookupHandler<CombinerRecipe> {
 
     private static final CheckRecipeType<Item, ItemResource, Item, ItemResource, CombinerRecipe, ItemResource> CAN_OUTPUT_STACK = (recipe, input, extra, outputContents) -> outputContents.isEmpty() || outputContents.matches(recipe.getOutput(input, extra));
     private static final List<RecipeError> TRACKED_ERROR_TYPES = List.of(
@@ -70,16 +63,12 @@ public class TileEntityExtraCombiningFactory extends TileEntityExtraItemToItemFa
     public TileEntityExtraCombiningFactory(Holder<Block> blockProvider, BlockPos pos, BlockState state) {
         super(blockProvider, pos, state, TRACKED_ERROR_TYPES, GLOBAL_ERROR_TYPES);
         extraInputHandler = InputHelper.getInputHandler(extraSlot, RecipeError.NOT_ENOUGH_SECONDARY_INPUT);
-        for (int i = 0; i < recipeContainers.length; i++) {
-            // Add the extra slot to the input recipe containers
-            recipeContainers[i] = recipeContainers[i].withExtraInput(extraSlot);
-        }
     }
 
     @Override
     protected void addSlots(MekContainerHelper<IInventorySlot> builder, IContentsListener listener, IContentsListener updateSortingListener) {
         super.addSlots(builder, listener, updateSortingListener);
-        builder.addContainer(extraSlot = StackableInputInventorySlot.at(tier, this::containsRecipeB, markAllMonitorsChanged(listener), 7, 57, Section.SECOND_INPUT));
+        builder.addContainer(extraSlot = StackableInputInventorySlot.at(tier, this::containsRecipeB, markAllMonitorsChanged(listener), 7, 57));
         extraSlot.setSlotType(ContainerSlotType.EXTRA);
     }
 
@@ -114,12 +103,13 @@ public class TileEntityExtraCombiningFactory extends TileEntityExtraItemToItemFa
 
     @Nullable
     @Override
-    protected RecipeHolder<CombinerRecipe> findRecipe(ItemResource fallbackInput, IInventorySlot outputSlot, @Nullable IInventorySlot secondaryOutputSlot) {
-        return getRecipeType().getInputCache().findTypeBasedRecipeHolder(level, fallbackInput, extraSlot.resource(), outputSlot.resource(), CAN_OUTPUT_STACK);
+    protected CombinerRecipe findRecipe(ItemResource fallbackInput, IInventorySlot outputSlot, @Nullable IInventorySlot secondaryOutputSlot) {
+        //TODO: Give it something that is not empty when we don't have a stored secondary stack for getting the output?
+        return getRecipeType().getInputCache().findTypeBasedRecipe(level, fallbackInput, extraSlot.resource(), outputSlot.resource(), CAN_OUTPUT_STACK);
     }
 
     @Override
-    public IMekanismRecipeTypeProvider<BiItemRecipeInput, CombiningBookCategory, CombiningBookInfo, CombinerRecipe, DoubleItem<CombinerRecipe>> getRecipeType() {
+    public IMekanismRecipeTypeProvider<RecipeInput, CombinerRecipe, DoubleItem<CombinerRecipe>> getRecipeType() {
         return MekanismRecipeType.COMBINING;
     }
 
@@ -130,13 +120,21 @@ public class TileEntityExtraCombiningFactory extends TileEntityExtraItemToItemFa
 
     @Nullable
     @Override
-    public RecipeHolder<CombinerRecipe> getRecipe(int cacheIndex) {
+    public CombinerRecipe getRecipe(int cacheIndex) {
         return findFirstRecipe(inputHandlers[cacheIndex], extraInputHandler);
     }
 
     @Override
-    public CachedRecipe<CombinerRecipe> createNewCachedRecipe(CombinerRecipe recipe, int cacheIndex, ContextMap recipeContext) {
-        return setCommonSettings(new TwoInputCachedRecipe<>(recipe, recheckAllRecipeErrors[cacheIndex], inputHandlers[cacheIndex], extraInputHandler, outputHandlers[cacheIndex]), cacheIndex);
+    public CachedRecipe<CombinerRecipe> createNewCachedRecipe(CombinerRecipe recipe, int cacheIndex) {
+        return new TwoInputCachedRecipe<>(recipe, recheckAllRecipeErrors[cacheIndex], inputHandlers[cacheIndex], extraInputHandler, outputHandlers[cacheIndex])
+              .setErrorsChanged(errors -> errorTracker.onErrorsChanged(errors, cacheIndex))
+              .setCanHolderFunction(this::canFunction)
+              .setActive(active -> setActiveState(active, cacheIndex))
+              .setEnergyRequirements(energyContainer::getEnergyPerTick, energyContainer)
+              .setRequiredTicks(this::getTicksRequired)
+              .setOnFinish(this::markForSave)
+              .setOperatingTicksChanged(operatingTicks -> progress[cacheIndex] = operatingTicks)
+              .setBaselineMaxOperations(this::getOperationsPerTick);
     }
 
     @Override
@@ -151,7 +149,7 @@ public class TileEntityExtraCombiningFactory extends TileEntityExtraItemToItemFa
     }
 
     @Override
-    public CombinerUpgradeData getUpgradeData(Provider provider) {
-        return new CombinerUpgradeData(provider, redstone, getControlType(), energyContainer, energySlot, recipeCacheLookupMonitors, extraSlot, inputSlots, outputSlots, isSorting(), getComponents(), problemPath());
+    public CombinerUpgradeData getUpgradeData(HolderLookup.Provider provider) {
+        return new CombinerUpgradeData(provider, redstone, getControlType(), energyContainer, progress, energySlot, extraSlot, inputSlots, outputSlots, isSorting(), getComponents(), problemPath());
     }
 }

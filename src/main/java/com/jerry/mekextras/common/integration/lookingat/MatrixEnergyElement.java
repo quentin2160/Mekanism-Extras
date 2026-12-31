@@ -33,7 +33,7 @@ public class MatrixEnergyElement extends EnergyElement {
     }
 
     @Override
-    public Component getText(boolean hasShiftDown) {
-        return display.format(hasShiftDown);
+    public Component getText() {
+        return display.format(false);
     }
 }

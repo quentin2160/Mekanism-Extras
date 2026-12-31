@@ -1,3 +1,9 @@
+> **Unofficial port to Minecraft 26.1.2 / NeoForge 26.1.2.130**, made from the 26.4.1 branch of [Mekanism-Extras](https://github.com/lostmyself8/Mekanism-Extras) by Lost Myself (MIT).
+> Please do not report bugs of this port to the original author.
+>
+> To build: put the four `*-26.1.2-10.8.0.homebaked.jar` Mekanism jars in `gradle/libs`, then run `gradlew build` (JDK 25 required). The mod is written to `build/libs/mekanism_extras-26.1.2-1.0.1.jar`.
+> Formatting is checked separately with `gradlew spotlessCheck`.
+
 # **Mekanism Extras**
 
 [![CurseForge Total Downloads][badge_curseforge]][curseforge]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[![Modrinth Total Downloads][badge_modrinth]][modrinth]

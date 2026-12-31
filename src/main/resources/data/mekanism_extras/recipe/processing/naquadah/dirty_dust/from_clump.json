@@ -1,8 +1,5 @@
 {
   "type": "mekanism:crushing",
-  "category": "efficiency",
-  "experience": 0.8,
-  "group": "mekanism_extras:dirty_dust_naquadah",
   "input": {
     "count": 1,
     "ingredient": "#mekanism:clumps/naquadah"

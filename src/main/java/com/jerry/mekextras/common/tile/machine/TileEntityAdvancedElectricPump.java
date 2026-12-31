@@ -1,10 +1,9 @@
 package com.jerry.mekextras.common.tile.machine;
 
-import com.jerry.mekextras.api.upgrade.ExtraUpgradeIds;
+import com.jerry.mekextras.api.upgrade.ExtraUpgrade;
 import com.jerry.mekextras.common.config.ExtraConfig;
 import com.jerry.mekextras.common.registries.ExtraBlocks;
 import com.jerry.mekextras.common.registries.ExtraFluids;
-
 import mekanism.api.AutomationType;
 import mekanism.api.IConfigurable;
 import mekanism.api.IContentsListener;
@@ -13,8 +12,6 @@ import mekanism.api.SerializationConstants;
 import mekanism.api.energy.IEnergyContainer;
 import mekanism.api.fluid.IFluidTank;
 import mekanism.api.inventory.IInventorySlot;
-import mekanism.api.upgrade.Upgrade;
-import mekanism.api.upgrade.UpgradeIds;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.capabilities.Capabilities;
@@ -40,21 +37,17 @@ import mekanism.common.inventory.slot.FluidInventorySlot;
 import mekanism.common.inventory.slot.OutputInventorySlot;
 import mekanism.common.registries.MekanismFluids;
 import mekanism.common.tile.base.TileEntityMekanism;
-import mekanism.common.tile.interfaces.IMultiTickProcessing;
 import mekanism.common.util.EnumUtils;
 import mekanism.common.util.ResourceUtils;
 import mekanism.common.util.UpgradeUtils;
 import mekanism.common.util.WorldUtils;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.state.BlockState;
@@ -65,29 +58,34 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueOutput.TypedOutputList;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.common.Tags.Fluids;
-import net.neoforged.neoforge.fluids.FluidInstance;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import mekanism.api.Upgrade;
+import mekanism.common.util.MekanismUtils;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidType;
 
-public class TileEntityAdvancedElectricPump extends TileEntityMekanism implements IConfigurable, IMultiTickProcessing {
+public class TileEntityAdvancedElectricPump extends TileEntityMekanism implements IConfigurable {
 
     /// How many ticks it takes to run an operation.
     public static final int BASE_TICKS_REQUIRED = 19;
-    public static final long MAX_FLUID = 10_000L * FluidInstance.BUCKET_VOLUME;
+    public static final long MAX_FLUID = 10_000L * FluidType.BUCKET_VOLUME;
     private static final int BASE_OUTPUT_RATE = 1_024;
 
     /// This pump's tank
@@ -108,10 +106,6 @@ public class TileEntityAdvancedElectricPump extends TileEntityMekanism implement
     private final Set<BlockPos> recurringNodes = new ObjectOpenHashSet<>();
     @Nullable
     private BlockCapabilityCache<ResourceHandler<FluidResource>, @Nullable Direction> fluidHandlerAbove;
-    @Nullable
-    private Holder<Upgrade> filterUpgrade;
-    @Nullable
-    private Holder<Upgrade> membraneUpgrade;
 
     @UnknownNullability// Initialized via getInitialEnergyContainer
     private MachineEnergyContainer<TileEntityAdvancedElectricPump> energyContainer;
@@ -145,8 +139,8 @@ public class TileEntityAdvancedElectricPump extends TileEntityMekanism implement
     @Override
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSide(facingSupplier);
-        builder.addContainer(inputSlot = FluidInventorySlot.drain(fluidTank, listener, 28, 20, Section.INPUT), RelativeSide.TOP);
-        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 28, 51, Section.RESULT), RelativeSide.BOTTOM);
+        builder.addContainer(inputSlot = FluidInventorySlot.drain(fluidTank, listener, 28, 20), RelativeSide.TOP);
+        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 28, 51), RelativeSide.BOTTOM);
         builder.addContainer(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 143, 35), RelativeSide.BACK);
         return builder.build();
     }
@@ -170,7 +164,7 @@ public class TileEntityAdvancedElectricPump extends TileEntityMekanism implement
                         clientEnergyUsed = energyPerTick;
                     }
                     operatingTicks++;
-                    if (operatingTicks >= getTicksRequired()) {
+                    if (operatingTicks >= ticksRequired) {
                         operatingTicks = 0;
                         if (suck(level, transaction)) {
                             clientEnergyUsed = energyPerTick;
@@ -195,27 +189,18 @@ public class TileEntityAdvancedElectricPump extends TileEntityMekanism implement
     }
 
     @Override
-    public void setLevel(Level level) {
-        super.setLevel(level);
+    public void setLevel(Level world) {
+        super.setLevel(world);
         // Invalidate the cache as if the level changed then it might no longer be valid
         fluidHandlerAbove = null;
-        if (upgradesRegistry == null) {
-            filterUpgrade = null;
-            membraneUpgrade = null;
-        } else {
-            // Note: We don't have to reset this on tag reload, as datapack registries do not support being reloaded
-            // without the server restarting
-            filterUpgrade = upgradesRegistry.get(UpgradeIds.FILTER).orElse(null);
-            membraneUpgrade = upgradesRegistry.get(ExtraUpgradeIds.IONIC_MEMBRANE).orElse(null);
-        }
     }
 
     public int estimateIncrementAmount() {
-        return fluidTank.resource().is(MekanismFluids.HEAVY_WATER) ? ExtraConfig.extraGeneralConfig.pumpHeavyWaterAmount.get() : FluidInstance.BUCKET_VOLUME;
+        return fluidTank.resource().is(MekanismFluids.HEAVY_WATER) ? ExtraConfig.extraGeneralConfig.pumpHeavyWaterAmount.get() : FluidType.BUCKET_VOLUME;
     }
 
     private boolean suck(ServerLevel level, TransactionContext transaction) {
-        boolean hasFilter = getUpgrades(filterUpgrade) > 0;
+        boolean hasFilter = getUpgrades(Upgrade.FILTER) > 0;
         // First see if there are any fluid blocks under the pump - if so, suck and adds the location to the recurring
         // list
         if (suck(level, worldPosition.relative(Direction.DOWN), hasFilter, true, transaction)) {
@@ -262,10 +247,10 @@ public class TileEntityAdvancedElectricPump extends TileEntityMekanism implement
         if (fluidState.isEmpty() || !fluidState.isSource() || !(blockState.getBlock() instanceof BucketPickup bucketPickup)) {
             return false;
         }
-        FluidResource sourceFluid = fluidState.getFluidTypeFromLevel(level, pos);
-        FluidStack pickedUpStack;
+        boolean pickedUpFluid = false;
+        Fluid sourceFluid = fluidState.getType();
         try (Transaction subTransaction = Transaction.open(transaction)) {
-            FluidStack fluidStack = getOutput(sourceFluid.toStack(FluidInstance.BUCKET_VOLUME), hasFilter);
+            FluidStack fluidStack = getOutput(sourceFluid, hasFilter);
             if (!activeType.isEmpty() && !activeType.matches(fluidStack)) {
                 return false;
             }
@@ -275,7 +260,7 @@ public class TileEntityAdvancedElectricPump extends TileEntityMekanism implement
             if (inserted < amountProduced) {
                 // If we can't insert everything that we would pump up, just return that we couldn't suck
                 return false;
-            } else if (isInfiniteSource(level, pos, fluidState, sourceFluid)) {
+            } else if (isInfiniteSource(level, sourceFluid)) {
                 // If it is an infinite source, we can just go ahead and commit and mark it as having been sucked
                 subTransaction.commit();
                 suck(level, fluidType, pos, addRecurring);
@@ -285,26 +270,27 @@ public class TileEntityAdvancedElectricPump extends TileEntityMekanism implement
             // are doing
             // Note we only attempt taking if it is not water, or we want to pump water sources
             // otherwise we assume the type from the fluid state is correct
-            pickedUpStack = bucketPickup.pickupFluid(null, level, pos, blockState);
+            ItemStack pickedUpStack = bucketPickup.pickupBlock(null, level, pos, blockState);
             if (pickedUpStack.isEmpty()) {
                 // Couldn't actually pick it up, exit
                 return false;
-            }
+            } else if (pickedUpStack.getItem() instanceof BucketItem bucket) {
             // This isn't the best validation check given it may not return a bucket, but it is good enough for now
-            if (sourceFluid.matches(pickedUpStack) && pickedUpStack.amount() == FluidInstance.BUCKET_VOLUME) {
-                // Same type and amount as expected, commit the insertion and mark things as having happened
+                if (sourceFluid == bucket.content) {
+                    //Same type as expected, commit the insertion and mark things as having happened
                 subTransaction.commit();
                 suck(level, fluidType, pos, addRecurring);
                 return true;
             }
+                sourceFluid = bucket.content;
+                pickedUpFluid = true;
         }
+        }
+        if (pickedUpFluid) {
         try (Transaction subTransaction = Transaction.open(transaction)) {
-            // Update the fluid stack in case something somehow changed about the type making sure that we replace to
-            // heavy water if we got heavy water
-            // and to get the proper amount
-            FluidStack fluidStack = getOutput(pickedUpStack, hasFilter);
-            // Note: We don't validate the active type matching, as if the tank is empty we would rather try inserting
-            // it
+                //Update the fluid stack in case something somehow changed about the type making sure that we replace to heavy water if we got heavy water
+                FluidStack fluidStack = getOutput(sourceFluid, hasFilter);
+                //Note: We don't validate the active type matching, as if the tank is empty we would rather try inserting it
             // rather than voiding the picked up fluid
             FluidResource fluidType = FluidResource.of(fluidStack);
             int amountProduced = fluidStack.amount();
@@ -314,43 +300,47 @@ public class TileEntityAdvancedElectricPump extends TileEntityMekanism implement
                 suck(level, fluidType, pos, addRecurring);
                 if (inserted < amountProduced) {
                     // If we can't insert everything that we would pump up, log a warning
-                    if (sourceFluid.matches(pickedUpStack)) {
-                        Mekanism.logger.warn("Fluid removed without successfully picking the full thing up. Fluid was {} at {} in {}, Accepted {} out of attempted {}.",
-                                sourceFluid, pos, level.dimension().identifier(), inserted, amountProduced);
-                    } else {
-                        Mekanism.logger.warn("Fluid removed without successfully picking the full thing up. Fluid {} at {} in {} was valid, but after picking up was {}. Accepted {} out of attempted {}.",
-                                sourceFluid, pos, level.dimension().identifier(), pickedUpStack, inserted, amountProduced);
-                    }
+                        Mekanism.logger.warn("Fluid removed without successfully picking the full thing up. Fluid {} at {} in {} was valid, but after picking up was {}. "
+                                             + "Accepted {} out of attempted {}.", fluidState.getType(), pos, level.dimension().identifier(), sourceFluid, inserted, amountProduced);
                 }
                 return true;
             }
-            Mekanism.logger.warn("Fluid removed without successfully picking up. Fluid {} at {} in {} was valid, but after picking up was {}.", sourceFluid, pos,
-                    level.dimension().identifier(), pickedUpStack);
+            }
+        }
+        Mekanism.logger.warn("Fluid removed without successfully picking up. Fluid {} at {} in {} was valid, but after picking up was {}.",
+              fluidState.getType(), pos, level.dimension().identifier(), sourceFluid);
             return false;
         }
+
+    private boolean isInfiniteSource(ServerLevel level, Fluid sourceFluid) {
+        if (!MekanismConfig.general.pumpInfiniteFluidSources.get()) {
+            if (sourceFluid == Fluids.WATER) {
+                //If we don't pump infinite sources, only pump it if water conversion is turned off
+                return level.getGameRules().get(GameRules.WATER_SOURCE_CONVERSION);
+            } else if (sourceFluid == Fluids.LAVA) {
+                //If we don't pump infinite sources, only pump it if lava conversion is turned off
+                return level.getGameRules().get(GameRules.LAVA_SOURCE_CONVERSION);
+            }
+        }
+        return false;
     }
 
-    private boolean isInfiniteSource(ServerLevel level, BlockPos pos, FluidState state, FluidResource sourceFluid) {
-        // If we don't pump infinite sources, only pump it sources can't be created
-        return !MekanismConfig.general.pumpInfiniteFluidSources.get() && sourceFluid.getFluid() instanceof FlowingFluid flowingFluid && flowingFluid.canConvertToSource(state, level, pos);
-    }
-
-    private FluidStack getOutput(FluidStack sourceFluid, boolean hasFilter) {
-        if (sourceFluid.is(Fluids.WATER)) {
+    private FluidStack getOutput(Fluid sourceFluid, boolean hasFilter) {
+        if (sourceFluid == Fluids.WATER) {
             if (hasFilter) {
                 return MekanismFluids.HEAVY_WATER.asStack(ExtraConfig.extraGeneralConfig.pumpHeavyWaterAmount.get());
             }
             if (!MekanismConfig.general.pumpInfiniteFluidSources.get()) {
-                return FluidResource.of(sourceFluid).toStack(100 * FluidInstance.BUCKET_VOLUME);
+                return new FluidStack(sourceFluid, 100 * FluidType.BUCKET_VOLUME);
             }
-        } else if (getUpgrades(membraneUpgrade) > 0) {
-            if (sourceFluid.is(ExtraFluids.NAQUADAH_HEXAFLUORIDE)) {
-                return ExtraFluids.RICH_NAQUADAH_FUEL.asStack(FluidInstance.BUCKET_VOLUME);
-            } else if (sourceFluid.is(MekanismFluids.URANIUM_HEXAFLUORIDE)) {
-                return ExtraFluids.RICH_URANIUM_FUEL.asStack(FluidInstance.BUCKET_VOLUME);
+        } else if (getUpgrades(ExtraUpgrade.IONIC_MEMBRANE) > 0) {
+            if (sourceFluid == ExtraFluids.NAQUADAH_HEXAFLUORIDE.value()) {
+                return ExtraFluids.RICH_NAQUADAH_FUEL.asStack(FluidType.BUCKET_VOLUME);
+            } else if (sourceFluid == MekanismFluids.URANIUM_HEXAFLUORIDE.value()) {
+                return ExtraFluids.RICH_URANIUM_FUEL.asStack(FluidType.BUCKET_VOLUME);
             }
         }
-        return sourceFluid;
+        return new FluidStack(sourceFluid, FluidType.BUCKET_VOLUME);
     }
 
     private void suck(ServerLevel level, FluidResource fluidType, BlockPos pos, boolean addRecurring) {
@@ -384,8 +374,9 @@ public class TileEntityAdvancedElectricPump extends TileEntityMekanism implement
     @Override
     public void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        operatingTicks = input.getIntOr(SerializationConstants.PROGRESS, 0);
+        operatingTicks = input.getIntOr(SerializationConstants.PROGRESS, operatingTicks);
         activeType = input.read(SerializationConstants.FLUID, FluidResource.CODEC).orElse(FluidResource.EMPTY);
+        //TODO - 26.1: Do we want to support loading the old format for this and the plenisher where it was all smashed in a single int array?
         for (BlockPos pos : input.listOrEmpty(SerializationConstants.RECURRING_NODES, BlockPos.CODEC)) {
             recurringNodes.add(pos);
         }
@@ -402,7 +393,7 @@ public class TileEntityAdvancedElectricPump extends TileEntityMekanism implement
     public InteractionResult onSneakRightClick(Level level, Player player) {
         reset();
         player.sendOverlayMessage(MekanismLang.PUMP_RESET.translate());
-        return InteractionResult.SUCCESS_SERVER;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -416,12 +407,12 @@ public class TileEntityAdvancedElectricPump extends TileEntityMekanism implement
     }
 
     @Override
-    public void recalculateUpgrades(HolderGetter<Upgrade> upgrades, Holder<Upgrade> upgrade, int totalInstalled) {
-        if (upgrade.is(UpgradeIds.SPEED)) {
-            ticksRequired = UpgradeUtils.getTicks(BASE_TICKS_REQUIRED, upgrade, totalInstalled);
-            outputRate = BASE_OUTPUT_RATE * (totalInstalled + 1);
+    public void recalculateUpgrades(Upgrade upgrade) {
+        super.recalculateUpgrades(upgrade);
+        if (upgrade == Upgrade.SPEED) {
+            ticksRequired = MekanismUtils.getTicks(this, BASE_TICKS_REQUIRED);
+            outputRate = BASE_OUTPUT_RATE * (1 + getUpgrades(Upgrade.SPEED));
         }
-        super.recalculateUpgrades(upgrades, upgrade, totalInstalled);
     }
 
     @Override
@@ -434,17 +425,17 @@ public class TileEntityAdvancedElectricPump extends TileEntityMekanism implement
         return type == ContainerType.FLUID;
     }
 
+    @Override
+    public List<Component> getInfo(Upgrade upgrade) {
+        return UpgradeUtils.getMultScaledInfo(this, upgrade);
+    }
+
     public MachineEnergyContainer<TileEntityAdvancedElectricPump> energyContainer() {
         return energyContainer;
     }
 
     public boolean usedEnergy() {
         return usedEnergy;
-    }
-
-    @Override
-    public int getTicksRequired() {
-        return ticksRequired;
     }
 
     public FluidResource getActiveType() {

@@ -88,7 +88,7 @@ public enum ExtraEnergyCubeTier implements IAdvancedStorageTier, TooltipProvider
 
     @Override
     public void addToTooltip(TooltipContext context, Consumer<Component> builder, TooltipFlag flag, DataComponentGetter components) {
-        builder.accept(MekanismLang.CAPACITY.translateColored(getTextColor(), EnumColor.GRAY, EnergyDisplay.of(getCapacity(), flag.hasShiftDown())));
+        builder.accept(MekanismLang.CAPACITY.translateColored(getAdvanceTier().getTextColor(), EnumColor.GRAY, EnergyDisplay.of(getCapacity())));
     }
 
     public void setConfigReference(CachedLongValue capacityReference, CachedIntValue transferRateReference) {

@@ -3,7 +3,7 @@
     "description": {
       "translate": "pack.mekanism_extras.pack_description"
     },
-    "min_format": 104,
-    "max_format": 104
+    "min_format": 84,
+    "max_format": 84
   }
 }

@@ -7,7 +7,6 @@ import mekanism.api.chemical.IChemicalTank;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.inventory.slot.ChemicalInventorySlot;
 
-import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
@@ -27,7 +26,7 @@ public class ExtraChemicalInventorySlot extends ChemicalInventorySlot {
     private ExtraChemicalInventorySlot(ExtraFactoryTier tier, IChemicalTank tank, Supplier<@Nullable Level> levelSupplier, @Nullable IContentsListener listener,
                                        int x, int y) {
         super(tank, levelSupplier, (itemType, automation) -> !automation.isExternal() || !canFillOrConvert(tank, levelSupplier, itemType),
-                (itemType, automation) -> automation.isInternal() || canFillOrConvert(tank, levelSupplier, itemType), null, null, listener, x, y, Section.SECOND_INPUT);
+                (itemType, automation) -> automation.isInternal() || canFillOrConvert(tank, levelSupplier, itemType), null, null, listener, x, y);
         this.tier = tier;
     }
 

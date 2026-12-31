@@ -2,9 +2,8 @@
   "type": "mekanism:metallurgic_infusing",
   "chemical_input": {
     "amount": 40,
-    "ingredient": "#mekanism_extras:lead"
+    "tag": "mekanism_extras:lead"
   },
-  "experience": 0.2,
   "item_input": {
     "count": 1,
     "ingredient": "mekanismgenerators:laser_focus_matrix"

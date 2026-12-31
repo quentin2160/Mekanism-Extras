@@ -15,6 +15,8 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -47,9 +49,15 @@ final class GuiMatrixEnergyGauge extends GuiGauge<Void> {
     }
 
     @Override
-    public Tooltip getTooltipText() {
+    public List<Component> getTooltipText() {
         ReinforcedMatrixMultiblockData data = matrix.get();
-        return Tooltip.create(ExtraEnergyDisplay.of(data.getExactEnergy(), data.getExactMaxEnergy()).format(Minecraft.getInstance().hasShiftDown()));
+        return List.of(ExtraEnergyDisplay.of(data.getExactEnergy(), data.getExactMaxEnergy()).format(Minecraft.getInstance().hasShiftDown()));
+    }
+
+    @Nullable
+    @Override
+    public Component getLabel() {
+        return null;
     }
 
     static List<Component> getTabInfo(ReinforcedMatrixMultiblockData data) {

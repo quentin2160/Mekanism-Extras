@@ -2,9 +2,8 @@
   "type": "mekanism:metallurgic_infusing",
   "chemical_input": {
     "amount": 1120,
-    "ingredient": "#mekanism_extras:shining"
+    "tag": "mekanism_extras:shining"
   },
-  "experience": 0.7,
   "item_input": {
     "count": 1,
     "ingredient": "#c:circuits/supreme"

@@ -15,7 +15,7 @@ public class BlockExtraOre extends BlockOre {
     }
 
     @Override
-    public String getDescription() {
+    public String getDescriptionTranslationKey() {
         return description;
     }
 }

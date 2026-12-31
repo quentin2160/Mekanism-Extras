@@ -4,7 +4,6 @@ import com.jerry.mekextras.MekanismExtras;
 import com.jerry.mekextras.api.tier.AdvancedTier;
 import com.jerry.mekextras.common.block.attribute.ExtraAttribute;
 import com.jerry.mekextras.common.block.attribute.ExtraAttributeUpgradeable;
-
 import mekanism.api.MekanismAPITags.Blocks;
 import mekanism.api.security.IBlockSecurityUtils;
 import mekanism.common.advancements.MekanismCriteriaTriggers;
@@ -18,7 +17,6 @@ import mekanism.common.tile.interfaces.ITierUpgradable;
 import mekanism.common.tile.interfaces.ITileDirectional;
 import mekanism.common.upgrade.IUpgradeData;
 import mekanism.common.util.WorldUtils;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -30,10 +28,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
-
 import org.jetbrains.annotations.Nullable;
-
 import java.util.Optional;
+import mekanism.api.text.TextComponentUtil;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
 public class ItemExtraTierInstaller extends Item {
 
@@ -54,6 +54,11 @@ public class ItemExtraTierInstaller extends Item {
 
     public AdvancedTier getToTier() {
         return toTier;
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return super.getName(stack).copy().withStyle(style -> style.withColor(toTier.getTextColor()));
     }
 
     @Override
@@ -78,10 +83,10 @@ public class ItemExtraTierInstaller extends Item {
         } else if (world.isClientSide()) {
             return InteractionResult.PASS;
         }
-        Block block = state.getBlock();
+        Holder<Block> block = state.typeHolder();
         ExtraAttributeUpgradeable upgradeableBlock = Attribute.get(block, ExtraAttributeUpgradeable.class);
         if (upgradeableBlock != null) {
-            AdvancedTier advancedTier = ExtraAttribute.getAdvancedTier(block);
+            AdvancedTier advancedTier = ExtraAttribute.getAdvancedTier(block.value());
             if (advancedTier == fromTier && advancedTier != toTier) {
                 BlockState upgradeState = upgradeableBlock.upgradeResult(state, toTier);
                 if (state == upgradeState) {

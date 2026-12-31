@@ -5,13 +5,14 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": [
+          "name": "mekanism_extras:infinite_fluid_tank",
+          "functions": [
             {
-              "type": "minecraft:copy_name",
+              "function": "minecraft:copy_name",
               "source": "block_entity"
             },
             {
-              "type": "minecraft:copy_components",
+              "function": "minecraft:copy_components",
               "include": [
                 "mekanism:edit_mode",
                 "mekanism:owner",
@@ -21,12 +22,12 @@
               ],
               "source": "block_entity"
             }
-          ],
-          "name": "mekanism_extras:infinite_fluid_tank"
+          ]
         }
       ],
       "name": "main",
-      "rolls": 1
+      "rolls": 1,
+      "bonus_rolls": 0.0
     }
   ],
   "random_sequence": "mekanism_extras:blocks/infinite_fluid_tank"

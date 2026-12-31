@@ -4,17 +4,16 @@ import com.jerry.genextras.client.gui.element.GuiNaquadahReactorTab;
 import com.jerry.genextras.client.gui.element.GuiNaquadahReactorTab.NaquadahReactorTab;
 import com.jerry.genextras.common.content.naquadah.NaquadahReactorMultiblockData;
 import com.jerry.genextras.common.tile.naquadah.TileEntityNaquadahReactorController;
-
 import mekanism.api.text.EnumColor;
 import mekanism.common.inventory.container.tile.EmptyTileContainer;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.UnitDisplayUtils.TemperatureUnit;
 import mekanism.common.util.text.TextUtils;
 import mekanism.generators.common.GeneratorsLang;
-
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import mekanism.common.util.text.EnergyDisplay;
 
 public class GuiNaquadahReactorStats extends GuiNaquadahReactorInfo {
 
@@ -30,39 +29,39 @@ public class GuiNaquadahReactorStats extends GuiNaquadahReactorInfo {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics) {
-        super.extractLabels(graphics);
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         NaquadahReactorMultiblockData multiblock = tile.getMultiblock();
         if (multiblock.isFormed()) {
             int indentation = 4;
             int textArea = this.getImageWidth() - indentation;
-            drawScrollingString(graphics, GeneratorsLang.REACTOR_PASSIVE.translateColored(EnumColor.DARK_GREEN),
+            drawScrollingString(guiGraphics,GeneratorsLang.REACTOR_PASSIVE.translateColored(EnumColor.DARK_GREEN),
                     0, 26, TextAlignment.LEFT, titleTextColor(), 6, false);
-            drawScrollingString(graphics, GeneratorsLang.REACTOR_MIN_INJECTION.translate(multiblock.getMinInjectionRate(false)),
+            drawScrollingString(guiGraphics, GeneratorsLang.REACTOR_MIN_INJECTION.translate(multiblock.getMinInjectionRate(false)),
                     indentation, 36, TextAlignment.LEFT, titleTextColor(), textArea, 6, false);
-            drawScrollingString(graphics, GeneratorsLang.REACTOR_IGNITION.translate(MekanismUtils.getTemperatureDisplay(multiblock.getIgnitionTemperature(false), TemperatureUnit.KELVIN, true)),
+            drawScrollingString(guiGraphics, GeneratorsLang.REACTOR_IGNITION.translate(MekanismUtils.getTemperatureDisplay(multiblock.getIgnitionTemperature(false), TemperatureUnit.KELVIN, true)),
                     indentation, 46, TextAlignment.LEFT, titleTextColor(), textArea, 6, false);
-            drawScrollingString(graphics, GeneratorsLang.REACTOR_MAX_PLASMA.translate(MekanismUtils.getTemperatureDisplay(multiblock.getMaxPlasmaTemperature(false), TemperatureUnit.KELVIN, true)),
+            drawScrollingString(guiGraphics, GeneratorsLang.REACTOR_MAX_PLASMA.translate(MekanismUtils.getTemperatureDisplay(multiblock.getMaxPlasmaTemperature(false), TemperatureUnit.KELVIN, true)),
                     indentation, 56, TextAlignment.LEFT, titleTextColor(), textArea, 6, false);
-            drawScrollingString(graphics, GeneratorsLang.REACTOR_MAX_CASING.translate(MekanismUtils.getTemperatureDisplay(multiblock.getMaxCasingTemperature(false), TemperatureUnit.KELVIN, true)),
+            drawScrollingString(guiGraphics, GeneratorsLang.REACTOR_MAX_CASING.translate(MekanismUtils.getTemperatureDisplay(multiblock.getMaxCasingTemperature(false), TemperatureUnit.KELVIN, true)),
                     indentation, 66, TextAlignment.LEFT, titleTextColor(), textArea, 6, false);
-            drawScrollingString(graphics, GeneratorsLang.REACTOR_PASSIVE_RATE.translate(energyDisplayOf(multiblock.getMaxPassiveGeneration(false))),
+            drawScrollingString(guiGraphics, GeneratorsLang.REACTOR_PASSIVE_RATE.translate(EnergyDisplay.of(multiblock.getMaxPassiveGeneration(false))),
                     indentation, 76, TextAlignment.LEFT, titleTextColor(), textArea, 6, false);
 
-            drawScrollingString(graphics, GeneratorsLang.REACTOR_ACTIVE.translateColored(EnumColor.DARK_BLUE),
+            drawScrollingString(guiGraphics,GeneratorsLang.REACTOR_ACTIVE.translateColored(EnumColor.DARK_BLUE),
                     0, 92, TextAlignment.LEFT, titleTextColor(), 6, false);
-            drawScrollingString(graphics, GeneratorsLang.REACTOR_MIN_INJECTION.translate(multiblock.getMinInjectionRate(true)),
+            drawScrollingString(guiGraphics, GeneratorsLang.REACTOR_MIN_INJECTION.translate(multiblock.getMinInjectionRate(true)),
                     indentation, 102, TextAlignment.LEFT, titleTextColor(), textArea, 6, false);
-            drawScrollingString(graphics, GeneratorsLang.REACTOR_IGNITION.translate(MekanismUtils.getTemperatureDisplay(multiblock.getIgnitionTemperature(true), TemperatureUnit.KELVIN, true)),
+            drawScrollingString(guiGraphics, GeneratorsLang.REACTOR_IGNITION.translate(MekanismUtils.getTemperatureDisplay(multiblock.getIgnitionTemperature(true), TemperatureUnit.KELVIN, true)),
                     indentation, 112, TextAlignment.LEFT, titleTextColor(), textArea, 6, false);
-            drawScrollingString(graphics, GeneratorsLang.REACTOR_MAX_PLASMA.translate(MekanismUtils.getTemperatureDisplay(multiblock.getMaxPlasmaTemperature(true), TemperatureUnit.KELVIN, true)),
+            drawScrollingString(guiGraphics, GeneratorsLang.REACTOR_MAX_PLASMA.translate(MekanismUtils.getTemperatureDisplay(multiblock.getMaxPlasmaTemperature(true), TemperatureUnit.KELVIN, true)),
                     indentation, 122, TextAlignment.LEFT, titleTextColor(), textArea, 6, false);
-            drawScrollingString(graphics, GeneratorsLang.REACTOR_MAX_CASING.translate(MekanismUtils.getTemperatureDisplay(multiblock.getMaxCasingTemperature(true), TemperatureUnit.KELVIN, true)),
+            drawScrollingString(guiGraphics, GeneratorsLang.REACTOR_MAX_CASING.translate(MekanismUtils.getTemperatureDisplay(multiblock.getMaxCasingTemperature(true), TemperatureUnit.KELVIN, true)),
                     indentation, 132, TextAlignment.LEFT, titleTextColor(), textArea, 6, false);
-            drawScrollingString(graphics, GeneratorsLang.REACTOR_PASSIVE_RATE.translate(energyDisplayOf(multiblock.getMaxPassiveGeneration(true))),
+            drawScrollingString(guiGraphics, GeneratorsLang.REACTOR_PASSIVE_RATE.translate(EnergyDisplay.of(multiblock.getMaxPassiveGeneration(true))),
                     indentation, 142, TextAlignment.LEFT, titleTextColor(), textArea, 6, false);
-            drawScrollingString(graphics, GeneratorsLang.REACTOR_STEAM_PRODUCTION.translate(TextUtils.format(multiblock.getSteamPerTick(false))),
+            drawScrollingString(guiGraphics, GeneratorsLang.REACTOR_STEAM_PRODUCTION.translate(TextUtils.format(multiblock.getSteamPerTick(false))),
                     indentation, 152, TextAlignment.LEFT, titleTextColor(), textArea, 6, false);
         }
+        super.drawForegroundText(guiGraphics, mouseX, mouseY);
     }
 }

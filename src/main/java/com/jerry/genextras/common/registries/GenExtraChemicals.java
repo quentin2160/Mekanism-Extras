@@ -1,21 +1,19 @@
 package com.jerry.genextras.common.registries;
 
 import com.jerry.mekextras.MekanismExtras;
+import com.jerry.mekextras.common.ExtrasChemicalConstants;
 
-import mekanism.api.MekanismRegistries.Keys;
 import mekanism.api.chemical.Chemical;
+import mekanism.common.registration.impl.ChemicalDeferredRegister;
+import mekanism.common.registration.impl.DeferredChemical;
 
-import net.minecraft.resources.ResourceKey;
-
-/// Chemical definitions are supplied by the datapack and resolved against each level's registry.
+/// Mekanism 26.1 keeps chemicals in a static registry, so they are registered from code rather than from the datapack.
 public final class GenExtraChemicals {
 
-    public static final ResourceKey<Chemical> POLONIUM_CONTAINING_STEAM = key("polonium_containing_steam");
-    public static final ResourceKey<Chemical> POLONIUM208 = key("polonium-208");
+    public static final ChemicalDeferredRegister GEN_EXTRA_CHEMICALS = new ChemicalDeferredRegister(MekanismExtras.MOD_ID);
+
+    public static final DeferredChemical<Chemical> POLONIUM_CONTAINING_STEAM = GEN_EXTRA_CHEMICALS.register("polonium_containing_steam", 0xFF1B9E7B);
+    public static final DeferredChemical<Chemical> POLONIUM208 = GEN_EXTRA_CHEMICALS.register(ExtrasChemicalConstants.POLONIUM208);
 
     private GenExtraChemicals() {}
-
-    private static ResourceKey<Chemical> key(String name) {
-        return ResourceKey.create(Keys.CHEMICAL, MekanismExtras.rl(name));
-    }
 }

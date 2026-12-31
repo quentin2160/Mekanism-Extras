@@ -1,27 +1,24 @@
 package com.jerry.mekextras.common.capabilities.chemical;
 
 import com.jerry.mekextras.common.tile.TileEntityLargeCapRadioactiveWasteBarrel;
-
 import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
-import mekanism.api.chemical.ChemicalAttributeValidator;
 import mekanism.api.chemical.ChemicalResource;
 import mekanism.api.datamaps.chemical.attribute.ChemicalRadioactivity;
 import mekanism.api.datamaps.chemical.attribute.IChemicalAttribute;
 import mekanism.api.functions.ConstantPredicates;
 import mekanism.common.capabilities.chemical.VariableCapacityChemicalTank;
 import mekanism.common.util.WorldUtils;
-
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-
 import org.jetbrains.annotations.Range;
 import org.jspecify.annotations.Nullable;
-
 import java.util.Objects;
+import mekanism.api.chemical.Chemical;
+import mekanism.api.chemical.attribute.ChemicalAttributeValidator;
 
 public class StackedLargeCapWasteBarrel extends VariableCapacityChemicalTank {
 
-    private record WasteValidator(TileEntityLargeCapRadioactiveWasteBarrel tile) implements ChemicalAttributeValidator {
+    private static final ChemicalAttributeValidator ATTRIBUTE_VALIDATOR = new ChemicalAttributeValidator() {
 
         @Override
         public boolean validate(IChemicalAttribute attr) {
@@ -29,11 +26,10 @@ public class StackedLargeCapWasteBarrel extends VariableCapacityChemicalTank {
         }
 
         @Override
-        public boolean process(ChemicalResource chemical) {
-            var level = tile.getLevel();
-            return chemical.isRadioactive(level == null ? null : level.registryAccess());
+        public boolean process(Chemical chemical) {
+            return chemical.isRadioactive();
         }
-    }
+    };
 
     public static StackedLargeCapWasteBarrel create(TileEntityLargeCapRadioactiveWasteBarrel tile, @Nullable IContentsListener listener) {
         Objects.requireNonNull(tile, "Radioactive Waste Barrel tile entity cannot be null");
@@ -44,7 +40,7 @@ public class StackedLargeCapWasteBarrel extends VariableCapacityChemicalTank {
 
     protected StackedLargeCapWasteBarrel(TileEntityLargeCapRadioactiveWasteBarrel tile, @Nullable IContentsListener listener) {
         super(tile.getTier()::getCapacity, ConstantPredicates.alwaysTrueBi(), ConstantPredicates.alwaysTrueBi(),
-                ConstantPredicates.alwaysTrue(), null, null, new WasteValidator(tile), listener);
+                ConstantPredicates.alwaysTrue(), null, null, ATTRIBUTE_VALIDATOR, listener);
         this.tile = tile;
     }
 

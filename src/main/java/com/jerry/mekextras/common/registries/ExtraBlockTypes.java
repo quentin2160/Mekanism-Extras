@@ -9,7 +9,6 @@ import com.jerry.mekextras.common.content.blocktype.ExtraFactory;
 import com.jerry.mekextras.common.content.blocktype.ExtraFactory.ExtraFactoryBuilder;
 import com.jerry.mekextras.common.content.blocktype.ExtraMachine.ExtraFactoryMachine;
 import com.jerry.mekextras.common.content.blocktype.ExtraMachine.ExtraMachineBuilder;
-import com.jerry.mekextras.common.content.blocktype.ExtraMachine.ScaledEnergy;
 import com.jerry.mekextras.common.tier.*;
 import com.jerry.mekextras.common.tier.transmitter.ExtraTransmitterTier;
 import com.jerry.mekextras.common.tile.*;
@@ -64,7 +63,7 @@ public class ExtraBlockTypes {
             .createExtraFactoryMachine(() -> MekanismTileEntityTypes.ENRICHMENT_CHAMBER, MekanismLang.DESCRIPTION_ENRICHMENT_CHAMBER, FactoryType.ENRICHING)
             .withGui(() -> MekanismContainerTypes.ENRICHMENT_CHAMBER)
             .withSound(MekanismSounds.ENRICHMENT_CHAMBER)
-            .withEnergyUsage(MekanismConfig.usage.enrichmentChamber, TileEntityElectricMachine.BASE_TICKS_REQUIRED)
+            .withEnergyUsage(MekanismConfig.usage.enrichmentChamber)
             .with(ExtraAttributeUpgradeSupport.EXTRA_MACHINE_UPGRADES)
             .build();
     // Crusher
@@ -72,7 +71,7 @@ public class ExtraBlockTypes {
             .createExtraFactoryMachine(() -> MekanismTileEntityTypes.CRUSHER, MekanismLang.DESCRIPTION_CRUSHER, FactoryType.CRUSHING)
             .withGui(() -> MekanismContainerTypes.CRUSHER)
             .withSound(MekanismSounds.CRUSHER)
-            .withEnergyUsage(MekanismConfig.usage.crusher, TileEntityElectricMachine.BASE_TICKS_REQUIRED)
+            .withEnergyUsage(MekanismConfig.usage.crusher)
             .with(ExtraAttributeUpgradeSupport.EXTRA_MACHINE_UPGRADES)
             .build();
     // Energized Smelter
@@ -80,7 +79,7 @@ public class ExtraBlockTypes {
             .createExtraFactoryMachine(() -> MekanismTileEntityTypes.ENERGIZED_SMELTER, MekanismLang.DESCRIPTION_ENERGIZED_SMELTER, FactoryType.SMELTING)
             .withGui(() -> MekanismContainerTypes.ENERGIZED_SMELTER)
             .withSound(MekanismSounds.ENERGIZED_SMELTER)
-            .withEnergyUsage(MekanismConfig.usage.energizedSmelter, TileEntityElectricMachine.BASE_TICKS_REQUIRED)
+            .withEnergyUsage(MekanismConfig.usage.energizedSmelter)
             .with(ExtraAttributeUpgradeSupport.EXTRA_MACHINE_UPGRADES)
             .build();
     // Precision Sawmill
@@ -88,7 +87,7 @@ public class ExtraBlockTypes {
             .createExtraFactoryMachine(() -> MekanismTileEntityTypes.PRECISION_SAWMILL, MekanismLang.DESCRIPTION_PRECISION_SAWMILL, FactoryType.SAWING)
             .withGui(() -> MekanismContainerTypes.PRECISION_SAWMILL)
             .withSound(MekanismSounds.PRECISION_SAWMILL)
-            .withEnergyUsage(MekanismConfig.usage.precisionSawmill, TileEntityPrecisionSawmill.BASE_TICKS_REQUIRED)
+            .withEnergyUsage(MekanismConfig.usage.precisionSawmill)
             .with(ExtraAttributeUpgradeSupport.EXTRA_MACHINE_UPGRADES)
             .build();
     // Osmium Compressor
@@ -96,7 +95,7 @@ public class ExtraBlockTypes {
             .createExtraFactoryMachine(() -> MekanismTileEntityTypes.OSMIUM_COMPRESSOR, MekanismLang.DESCRIPTION_OSMIUM_COMPRESSOR, FactoryType.COMPRESSING)
             .withGui(() -> MekanismContainerTypes.OSMIUM_COMPRESSOR)
             .withSound(MekanismSounds.OSMIUM_COMPRESSOR)
-            .withEnergyUsage(MekanismConfig.usage.osmiumCompressor, TileEntityAdvancedElectricMachine.BASE_TICKS_REQUIRED)
+            .withEnergyUsage(MekanismConfig.usage.osmiumCompressor)
             .with(ExtraAttributeUpgradeSupport.EXTRA_MACHINE_UPGRADES)
             .build();
     // Combiner
@@ -104,7 +103,7 @@ public class ExtraBlockTypes {
             .createExtraFactoryMachine(() -> MekanismTileEntityTypes.COMBINER, MekanismLang.DESCRIPTION_COMBINER, FactoryType.COMBINING)
             .withGui(() -> MekanismContainerTypes.COMBINER)
             .withSound(MekanismSounds.COMBINER)
-            .withEnergyUsage(MekanismConfig.usage.combiner, TileEntityCombiner.BASE_TICKS_REQUIRED)
+            .withEnergyUsage(MekanismConfig.usage.combiner)
             .with(ExtraAttributeUpgradeSupport.EXTRA_MACHINE_UPGRADES)
             .build();
     // Metallurgic Infuser
@@ -112,7 +111,7 @@ public class ExtraBlockTypes {
             .createExtraFactoryMachine(() -> MekanismTileEntityTypes.METALLURGIC_INFUSER, MekanismLang.DESCRIPTION_METALLURGIC_INFUSER, FactoryType.INFUSING)
             .withGui(() -> MekanismContainerTypes.METALLURGIC_INFUSER)
             .withSound(MekanismSounds.METALLURGIC_INFUSER)
-            .withEnergyUsage(MekanismConfig.usage.metallurgicInfuser, TileEntityMetallurgicInfuser.BASE_TICKS_REQUIRED)
+            .withEnergyUsage(MekanismConfig.usage.metallurgicInfuser)
             .with(ExtraAttributeUpgradeSupport.EXTRA_MACHINE_UPGRADES)
             .build();
     // Purification Chamber
@@ -120,7 +119,7 @@ public class ExtraBlockTypes {
             .createExtraFactoryMachine(() -> MekanismTileEntityTypes.PURIFICATION_CHAMBER, MekanismLang.DESCRIPTION_PURIFICATION_CHAMBER, FactoryType.PURIFYING)
             .withGui(() -> MekanismContainerTypes.PURIFICATION_CHAMBER)
             .withSound(MekanismSounds.PURIFICATION_CHAMBER)
-            .withEnergyUsage(MekanismConfig.usage.purificationChamber, TileEntityAdvancedElectricMachine.BASE_TICKS_REQUIRED)
+            .withEnergyUsage(MekanismConfig.usage.purificationChamber)
             .with(ExtraAttributeUpgradeSupport.EXTRA_ADVANCED_MACHINE_UPGRADES)
             .build();
     // Chemical Injection Chamber
@@ -128,7 +127,7 @@ public class ExtraBlockTypes {
             .createExtraFactoryMachine(() -> MekanismTileEntityTypes.CHEMICAL_INJECTION_CHAMBER, MekanismLang.DESCRIPTION_CHEMICAL_INJECTION_CHAMBER, FactoryType.INJECTING)
             .withGui(() -> MekanismContainerTypes.CHEMICAL_INJECTION_CHAMBER)
             .withSound(MekanismSounds.CHEMICAL_INJECTION_CHAMBER)
-            .withEnergyUsage(MekanismConfig.usage.chemicalInjectionChamber, TileEntityAdvancedElectricMachine.BASE_TICKS_REQUIRED)
+            .withEnergyUsage(MekanismConfig.usage.chemicalInjectionChamber)
             .with(ExtraAttributeUpgradeSupport.EXTRA_ADVANCED_MACHINE_UPGRADES)
             .build();
 
@@ -136,8 +135,7 @@ public class ExtraBlockTypes {
     public static final Machine<TileEntityAdvancedElectricPump> ADVANCED_ELECTRIC_PUMP = ExtraMachineBuilder
             .createExtraMachine(() -> ExtraTileEntityTypes.ADVANCED_ELECTRIC_PUMP, MekanismLang.DESCRIPTION_ELECTRIC_PUMP)
             .withGui(() -> ExtraContainerTypes.ADVANCE_ELECTRIC_PUMP)
-            .with(new ScaledEnergy(ExtraConfig.extraUsageConfig.advanceElectricPump, () -> TileEntityAdvancedElectricPump.BASE_TICKS_REQUIRED,
-                    ticks -> Math.max(ticks, Math.ceilDiv(ExtraConfig.extraStorageConfig.advanceElectricPump.get(), ExtraConfig.extraUsageConfig.advanceElectricPump.get()))))
+            .withEnergyConfig(ExtraConfig.extraUsageConfig.advanceElectricPump, ExtraConfig.extraStorageConfig.advanceElectricPump)
             .with(ExtraAttributeUpgradeSupport.ELECTRIC_PUMP)
             .withCustomShape(BlockShapes.ELECTRIC_PUMP)
             .withComputerSupport("advancedElectricPump")
@@ -229,7 +227,7 @@ public class ExtraBlockTypes {
 
     static {
         for (ExtraFactoryTier tier : ExtraFactoryTier.VALUES) {
-            for (FactoryType type : FactoryType.VALUES) {
+            for (FactoryType type : FactoryType.values()) {
                 // Evolved Mekanism reserves its alloying factory type.
                 // if (MekanismExtras.hooks.evolvedMekanism.isLoaded() && type == EMFactoryType.ALLOYING) {
                 // continue;

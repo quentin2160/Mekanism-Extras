@@ -3,18 +3,15 @@ package com.jerry.mekextras.common.network.to_server.button;
 import com.jerry.mekextras.MekanismExtras;
 import com.jerry.mekextras.common.registries.ExtraContainerTypes;
 import com.jerry.mekextras.common.tile.multiblock.TileEntityReinforcedInductionCasing;
-
 import com.jerry.genextras.common.GenExtraLang;
 import com.jerry.genextras.common.registries.GenExtraContainerTypes;
 import com.jerry.genextras.common.tile.naquadah.TileEntityNaquadahReactorController;
-
 import mekanism.common.MekanismLang;
 import mekanism.common.block.attribute.Attribute;
 import mekanism.common.block.attribute.AttributeGui;
 import mekanism.common.network.IMekanismPacket;
 import mekanism.common.network.PacketUtils;
 import mekanism.common.tile.base.TileEntityMekanism;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -24,12 +21,15 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
 import io.netty.buffer.ByteBuf;
 import org.jspecify.annotations.Nullable;
-
 import java.util.function.Function;
 import java.util.function.IntFunction;
+import java.util.function.BiConsumer;
+import mekanism.common.tile.multiblock.TileEntityBoilerCasing;
+import mekanism.common.util.WorldUtils;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import org.jetbrains.annotations.Contract;
 
 /// Used for informing the server that a click happened in a GUI and the gui window needs to change
 public record ExtraPacketTileButtonPress(ClickedTileButton buttonClicked, BlockPos pos) implements IMekanismPacket {
@@ -52,11 +52,13 @@ public record ExtraPacketTileButtonPress(ClickedTileButton buttonClicked, BlockP
     @Override
     public void handle(IPayloadContext context) {
         Player player = context.player();
-        if (PacketUtils.blockEntity(context, pos) instanceof TileEntityMekanism tile) {
-            MenuProvider provider = buttonClicked.getProvider(tile);
-            if (provider != null) {
-                player.openMenu(provider);
-            }
+        TileEntityMekanism tile = WorldUtils.getTileEntity(TileEntityMekanism.class, player.level(), pos);
+        MenuProvider provider = buttonClicked.getProvider(tile);
+        if (provider != null) {
+            player.openMenu(provider, buf -> {
+                buf.writeBlockPos(pos);
+                buttonClicked.encodeExtraData(buf, tile);
+            });
         }
     }
 
@@ -65,7 +67,16 @@ public record ExtraPacketTileButtonPress(ClickedTileButton buttonClicked, BlockP
         BACK_BUTTON(tile -> {
             // Special handling to basically reset to the tiles default gui container
             AttributeGui attributeGui = Attribute.get(tile.getBlockHolder(), AttributeGui.class);
-            return attributeGui == null ? null : attributeGui.getProvider(tile, false);
+            if (attributeGui != null) {
+                return attributeGui.getProvider(tile, false);
+            }
+            return null;
+        }, (buffer, tile) -> {
+            //Note: This should always be true, as otherwise we wouldn't have a provider at the various call sites
+            if (tile.hasGui()) {
+                //Mirror the logic from TileEntityMekanism#openGui for what data we write so that we properly reinitialize the initial GUI
+                tile.encodeExtraContainerData(buffer);
+            }
         }),
         TAB_MAIN(tile -> {
             if (tile instanceof TileEntityReinforcedInductionCasing) {
@@ -73,29 +84,44 @@ public record ExtraPacketTileButtonPress(ClickedTileButton buttonClicked, BlockP
             }
             return null;
         }),
-        TAB_HEAT(tile -> tile instanceof TileEntityNaquadahReactorController ? GenExtraContainerTypes.NAQUADAH_REACTOR_HEAT.getProviderNoTileData(GenExtraLang.NAQUADAH_REACTOR, tile) : null),
-        TAB_FUEL(tile -> tile instanceof TileEntityNaquadahReactorController ? GenExtraContainerTypes.NAQUADAH_REACTOR_FUEL.getProviderNoTileData(GenExtraLang.NAQUADAH_REACTOR, tile) : null),
+        TAB_HEAT(tile -> tile instanceof TileEntityNaquadahReactorController ? GenExtraContainerTypes.NAQUADAH_REACTOR_HEAT.getProvider(GenExtraLang.NAQUADAH_REACTOR, tile) : null),
+        TAB_FUEL(tile -> tile instanceof TileEntityNaquadahReactorController ? GenExtraContainerTypes.NAQUADAH_REACTOR_FUEL.getProvider(GenExtraLang.NAQUADAH_REACTOR, tile) : null),
         TAB_STATS(tile -> {
             if (tile instanceof TileEntityReinforcedInductionCasing) {
-                return ExtraContainerTypes.REINFORCED_MATRIX_STATS.getProviderNoTileData(MekanismLang.MATRIX_STATS, tile);
+                return ExtraContainerTypes.REINFORCED_MATRIX_STATS.getProvider(MekanismLang.MATRIX_STATS, tile);
             } else if (tile instanceof TileEntityNaquadahReactorController) {
-                return GenExtraContainerTypes.NAQUADAH_REACTOR_STATS.getProviderNoTileData(GenExtraLang.NAQUADAH_REACTOR, tile);
+                return GenExtraContainerTypes.NAQUADAH_REACTOR_STATS.getProvider(GenExtraLang.NAQUADAH_REACTOR, tile);
             }
             return null;
         });
 
-        public static final IntFunction<ClickedTileButton> BY_ID = ByIdMap.continuous(ClickedTileButton::ordinal, values(), OutOfBoundsStrategy.WRAP);
+        public static final IntFunction<ClickedTileButton> BY_ID = ByIdMap.continuous(ClickedTileButton::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
         public static final StreamCodec<ByteBuf, ClickedTileButton> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, ClickedTileButton::ordinal);
 
         private final Function<TileEntityMekanism, @Nullable MenuProvider> providerFromTile;
+        @Nullable
+        private final BiConsumer<RegistryFriendlyByteBuf, TileEntityMekanism> extraEncodingData;
 
         ClickedTileButton(Function<TileEntityMekanism, @Nullable MenuProvider> providerFromTile) {
+            this(providerFromTile, null);
+        }
+
+        ClickedTileButton(Function<TileEntityMekanism, @Nullable MenuProvider> providerFromTile,
+              @Nullable BiConsumer<RegistryFriendlyByteBuf, TileEntityMekanism> extraEncodingData) {
             this.providerFromTile = providerFromTile;
+            this.extraEncodingData = extraEncodingData;
         }
 
         @Nullable
-        public MenuProvider getProvider(TileEntityMekanism tile) {
-            return providerFromTile.apply(tile);
+        @Contract("null -> null")
+        public MenuProvider getProvider(@Nullable TileEntityMekanism tile) {
+            return tile == null ? null : providerFromTile.apply(tile);
+        }
+
+        private void encodeExtraData(RegistryFriendlyByteBuf buffer, TileEntityMekanism tile) {
+            if (extraEncodingData != null) {
+                extraEncodingData.accept(buffer, tile);
+            }
         }
     }
 }

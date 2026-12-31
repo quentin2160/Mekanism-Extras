@@ -1,10 +1,8 @@
 package com.jerry.mekextras.client.gui.machine;
 
 import com.jerry.mekextras.common.tile.machine.TileEntityAdvancedElectricPump;
-
 import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.element.GuiInnerScreen;
-import mekanism.client.gui.element.TextureWidget;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
 import mekanism.client.gui.element.gauge.GaugeType;
 import mekanism.client.gui.element.gauge.GuiFluidGauge;
@@ -14,19 +12,20 @@ import mekanism.common.capabilities.energy.MachineEnergyContainer;
 import mekanism.common.inventory.container.tile.MekanismTileContainer;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
 import mekanism.common.util.text.TextUtils;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
-
 import java.util.ArrayList;
 import java.util.List;
+import mekanism.client.gui.element.GuiDownArrow;
+import mekanism.common.util.text.EnergyDisplay;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class GuiAdvanceElectricPump extends GuiMekanismTile<TileEntityAdvancedElectricPump, MekanismTileContainer<TileEntityAdvancedElectricPump>> {
 
     public GuiAdvanceElectricPump(MekanismTileContainer<TileEntityAdvancedElectricPump> container, Inventory inv, Component title) {
         super(container, inv, title);
-        titleLabelY -= 1;
+        titleLabelY = 5;
         inventoryLabelY += 2;
         dynamicSlots = true;
     }
@@ -36,7 +35,7 @@ public class GuiAdvanceElectricPump extends GuiMekanismTile<TileEntityAdvancedEl
         super.addGuiElements();
         addRenderableWidget(new GuiInnerScreen(this, 54, 23, 80, 42, () -> {
             List<Component> list = new ArrayList<>();
-            list.add(energyDisplayOf(tile.energyContainer()).getTextComponent());
+            list.add(EnergyDisplay.of(tile.energyContainer()).getTextComponent());
             if (tile.fluidTank.isEmpty()) {
                 FluidResource fallBack = tile.getActiveType();
                 if (fallBack.isEmpty()) {
@@ -49,7 +48,7 @@ public class GuiAdvanceElectricPump extends GuiMekanismTile<TileEntityAdvancedEl
             }
             return list;
         }));
-        addRenderableWidget(TextureWidget.downArrow(this, 32, 39));
+        addRenderableWidget(new GuiDownArrow(this, 32, 39));
         addRenderableWidget(new GuiVerticalPowerBar(this, tile.energyContainer(), 164, 15))
                 .warning(WarningType.NOT_ENOUGH_ENERGY, () -> {
                     MachineEnergyContainer<TileEntityAdvancedElectricPump> energyContainer = tile.energyContainer();
@@ -58,5 +57,12 @@ public class GuiAdvanceElectricPump extends GuiMekanismTile<TileEntityAdvancedEl
         addRenderableWidget(new GuiFluidGauge(() -> tile.fluidTank, tile::getFluidTanks, GaugeType.STANDARD, this, 6, 13))
                 .warning(WarningType.NO_SPACE_IN_OUTPUT, () -> tile.fluidTank.getNeededAsInt(FluidResource.EMPTY) < tile.estimateIncrementAmount());
         addRenderableWidget(new GuiEnergyTab(this, tile.energyContainer(), tile::usedEnergy));
+    }
+
+    @Override
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        renderTitleText(guiGraphics);
+        renderInventoryText(guiGraphics);
+        super.drawForegroundText(guiGraphics, mouseX, mouseY);
     }
 }

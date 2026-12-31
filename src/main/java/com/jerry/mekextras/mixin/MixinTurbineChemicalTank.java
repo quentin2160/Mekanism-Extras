@@ -16,7 +16,7 @@ import java.util.function.Predicate;
 @Mixin(value = TurbineChemicalTank.class, remap = false)
 public abstract class MixinTurbineChemicalTank {
 
-    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lmekanism/common/capabilities/chemical/VariableCapacityChemicalTank;<init>(Ljava/util/function/LongSupplier;Ljava/util/function/BiPredicate;Ljava/util/function/BiPredicate;Ljava/util/function/Predicate;Lmekanism/api/transaction/RateLimitTracker;Lmekanism/api/transaction/RateLimitTracker;Lmekanism/api/chemical/ChemicalAttributeValidator;Lmekanism/api/IContentsListener;)V"), index = 3)
+    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lmekanism/common/capabilities/chemical/VariableCapacityChemicalTank;<init>(Ljava/util/function/LongSupplier;Ljava/util/function/BiPredicate;Ljava/util/function/BiPredicate;Ljava/util/function/Predicate;Lmekanism/api/transaction/RateLimitTracker;Lmekanism/api/transaction/RateLimitTracker;Lmekanism/api/chemical/attribute/ChemicalAttributeValidator;Lmekanism/api/IContentsListener;)V"), index = 3)
     private static Predicate<ChemicalResource> mekextras$allowPoloniumSteam(Predicate<ChemicalResource> validator) {
         return validator.or(resource -> resource.is(GenExtraChemicals.POLONIUM_CONTAINING_STEAM));
     }

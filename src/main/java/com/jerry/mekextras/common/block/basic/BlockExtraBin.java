@@ -2,13 +2,11 @@ package com.jerry.mekextras.common.block.basic;
 
 import com.jerry.mekextras.common.inventory.slot.ExtraBinInventorySlot;
 import com.jerry.mekextras.common.tile.TileEntityExtraBin;
-
 import mekanism.api.AutomationType;
 import mekanism.common.block.prefab.BlockTile;
 import mekanism.common.content.blocktype.BlockTypeTile;
 import mekanism.common.lib.transaction.TransactionHelper;
 import mekanism.common.util.WorldUtils;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -20,13 +18,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import mekanism.common.util.MekanismUtils;
 
 public class BlockExtraBin extends BlockTile<TileEntityExtraBin, BlockTypeTile<TileEntityExtraBin>> {
 
@@ -39,8 +37,8 @@ public class BlockExtraBin extends BlockTile<TileEntityExtraBin, BlockTypeTile<T
         if (!world.isClientSide()) {
             TileEntityExtraBin bin = WorldUtils.getTileEntity(TileEntityExtraBin.class, world, pos);
             if (bin != null) {
-                HitResult mop = player.pick(player.blockInteractionRange(), 1, false);;
-                if (mop.getType() == Type.BLOCK && ((BlockHitResult) mop).getDirection() == bin.getDirection()) {
+                BlockHitResult mop = MekanismUtils.rayTrace(player);
+                if (mop.getType() != Type.MISS && mop.getDirection() == bin.getDirection()) {
                     ExtraBinInventorySlot binSlot = bin.getBinSlot();
                     if (!binSlot.isEmpty() && bin.removeTicks == 0) {
                         bin.removeTicks = 3;

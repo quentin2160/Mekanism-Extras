@@ -4,7 +4,6 @@ import com.jerry.genextras.client.gui.element.GuiNaquadahReactorTab;
 import com.jerry.genextras.client.gui.element.GuiNaquadahReactorTab.NaquadahReactorTab;
 import com.jerry.genextras.common.content.naquadah.NaquadahReactorMultiblockData;
 import com.jerry.genextras.common.tile.naquadah.TileEntityNaquadahReactorController;
-
 import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.element.tab.GuiEnergyTab;
 import mekanism.client.gui.element.tab.GuiHeatTab;
@@ -15,12 +14,11 @@ import mekanism.common.inventory.warning.IWarningTracker;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.UnitDisplayUtils.TemperatureUnit;
 import mekanism.generators.common.GeneratorsLang;
-
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-
 import java.util.List;
+import mekanism.common.util.text.EnergyDisplay;
 
 public class GuiNaquadahReactorController extends GuiMekanismTile<TileEntityNaquadahReactorController, MekanismTileContainer<TileEntityNaquadahReactorController>> {
 
@@ -28,17 +26,17 @@ public class GuiNaquadahReactorController extends GuiMekanismTile<TileEntityNaqu
         super(container, inv, title, DEFAULT_IMAGE_WIDTH + 10, DEFAULT_IMAGE_HEIGHT);
         dynamicSlots = true;
         inventoryLabelX += 5;
-        titleLabelY -= 1;
+        titleLabelY = 5;
     }
 
     @Override
     protected void addGuiElements() {
         super.addGuiElements();
         if (tile.getMultiblock().isFormed()) {
-            addRenderableWidget(new GuiEnergyTab(this, gui -> {
+            addRenderableWidget(new GuiEnergyTab(this, () -> {
                 NaquadahReactorMultiblockData multiblock = tile.getMultiblock();
-                return List.of(MekanismLang.STORING.translate(gui.energyDisplayOf(multiblock.energyContainer())),
-                        GeneratorsLang.PRODUCING_AMOUNT.translate(gui.energyDisplayOf(multiblock.getLastPassiveGen())));
+                return List.of(MekanismLang.STORING.translate(EnergyDisplay.of(multiblock.energyContainer())),
+                      GeneratorsLang.PRODUCING_AMOUNT.translate(EnergyDisplay.of(multiblock.getLastPassiveGen())));
             }));
             addRenderableWidget(new GuiHeatTab(this, () -> {
                 NaquadahReactorMultiblockData multiblock = tile.getMultiblock();
@@ -54,10 +52,11 @@ public class GuiNaquadahReactorController extends GuiMekanismTile<TileEntityNaqu
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics) {
-        renderTitleText(graphics);
-        renderInventoryText(graphics);
-        drawScrollingString(graphics, MekanismLang.MULTIBLOCK_FORMED.translate(), 0, 16, TextAlignment.LEFT, titleTextColor(), 13, false);
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        renderTitleText(guiGraphics);
+        renderInventoryText(guiGraphics);
+        drawScrollingString(guiGraphics, MekanismLang.MULTIBLOCK_FORMED.translate(), 0, 16, TextAlignment.LEFT, titleTextColor(), 13, false);
+        super.drawForegroundText(guiGraphics, mouseX, mouseY);
     }
 
     @Override

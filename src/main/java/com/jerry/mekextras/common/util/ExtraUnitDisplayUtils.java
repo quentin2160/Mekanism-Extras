@@ -28,7 +28,7 @@ public final class ExtraUnitDisplayUtils {
 
     private static Component display(BigDecimal energy, boolean exact) {
         if (exact || energy.signum() == 0) {
-            return TextComponentUtil.build(energy.toPlainString() + " ", MekanismLang.ENERGY_FORGE);
+            return TextComponentUtil.build(energy.toPlainString() + " ", MekanismLang.ENERGY_FORGE_SHORT);
         }
         int exponent = energy.precision() - energy.scale() - 1;
         BigIntegerMeasurementUnit prefix = BigIntegerMeasurementUnit.forExponent(exponent);
@@ -41,7 +41,7 @@ public final class ExtraUnitDisplayUtils {
         if (stripped.scale() <= 0) {
             value = stripped;
         }
-        return TextComponentUtil.build(value.toPlainString() + " " + prefix.getName(true), MekanismLang.ENERGY_FORGE);
+        return TextComponentUtil.build(value.toPlainString() + " " + prefix.getName(true), MekanismLang.ENERGY_FORGE_SHORT);
     }
 
     /**

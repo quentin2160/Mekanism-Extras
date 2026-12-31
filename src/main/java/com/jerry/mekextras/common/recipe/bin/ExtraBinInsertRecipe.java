@@ -3,12 +3,10 @@ package com.jerry.mekextras.common.recipe.bin;
 import com.jerry.mekextras.common.attachments.containers.item.ExtraComponentBackedBinInventorySlot;
 import com.jerry.mekextras.common.item.block.ItemBlockExtraBin;
 import com.jerry.mekextras.common.registries.ExtraRecipeSerializersInternal;
-
 import mekanism.api.AutomationType;
 import mekanism.common.lib.transaction.TransactionHelper;
 import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.util.ItemAccessUtils;
-
 import net.minecraft.core.NonNullList;
 import net.minecraft.util.Unit;
 import net.minecraft.world.Container;
@@ -26,15 +24,12 @@ public class ExtraBinInsertRecipe extends ExtraBinRecipe {
     public static final ExtraBinInsertRecipe INSTANCE = new ExtraBinInsertRecipe();
 
     @Override
-    public boolean matches(CraftingInput input, Level world) {
-        if (input.ingredientCount() < 2) {
-            return false;
-        }
+    public boolean matches(CraftingInput inv, Level world) {
         ItemResource binType = ItemResource.EMPTY;
         ItemResource foundType = ItemResource.EMPTY;
         // Note: We don't use inv#getItems as that may do unnecessary copies depending on impl
-        for (int i = 0, slots = input.size(); i < slots; ++i) {
-            ItemStack stackInSlot = input.getItem(i);
+        for (int i = 0, slots = inv.size(); i < slots; ++i) {
+            ItemStack stackInSlot = inv.getItem(i);
             if (!stackInSlot.isEmpty()) {
                 if (stackInSlot.getItem() instanceof ItemBlockExtraBin) {
                     if (!binType.isEmpty() || stackInSlot.count() > 1) {
@@ -110,8 +105,8 @@ public class ExtraBinInsertRecipe extends ExtraBinRecipe {
                 return ItemStack.EMPTY;
             } else if (inserted == toInsert) {
                 // We could insert it all
-
-                ItemAccessUtils.exchange(binAccess, binAccess.getResource().with(MekanismDataComponents.FROM_RECIPE, Unit.INSTANCE), transaction);
+                //TODO: I think we can just skip this when handling it as a SpecialQIORecipe
+                ItemAccessUtils.exchange(binAccess, binAccess.getResource().with(MekanismDataComponents.FROM_RECIPE, true), transaction);
             }
             // Note: If we only managed to insert some of it into the bin, we skip marking our bin stack as being from a
             // recipe
@@ -183,8 +178,10 @@ public class ExtraBinInsertRecipe extends ExtraBinRecipe {
 
     public static void onCrafting(ItemCraftedEvent event) {
         ItemStack result = event.getCrafting();
+        if (!result.isEmpty() && result.getItem() instanceof ItemBlockExtraBin && result.count() == 1) {
         // Remove the marker that the bin was crafted from a bin recipe
-        if (!result.isEmpty() && result.getItem() instanceof ItemBlockExtraBin && result.count() == 1 && result.remove(MekanismDataComponents.FROM_RECIPE) != null) {
+            Boolean fromRecipe = result.remove(MekanismDataComponents.FROM_RECIPE);
+            if (fromRecipe != null && fromRecipe) {
             // And if it was, try to move extra items from the container into it
             ExtraComponentBackedBinInventorySlot slot = convertToSlot(ItemAccess.forStack(result));
             ItemResource storedResource = slot.resource();
@@ -215,4 +212,5 @@ public class ExtraBinInsertRecipe extends ExtraBinRecipe {
             }
         }
     }
+}
 }

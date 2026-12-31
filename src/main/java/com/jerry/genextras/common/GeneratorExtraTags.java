@@ -1,12 +1,12 @@
 package com.jerry.genextras.common;
 
 import com.jerry.mekextras.MekanismExtras;
+import com.jerry.mekextras.common.tags.BlockItemTag;
 
-import mekanism.api.MekanismRegistries.Keys;
+import mekanism.api.MekanismAPI;
 import mekanism.api.chemical.Chemical;
 
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.BlockItemTagId;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -21,11 +21,10 @@ public class GeneratorExtraTags {
 
         private BlockItems() {}
 
-        public static final BlockItemTagId STRUCTURES_NAQUADAH = tag("structures/reactors/naquadah");
+        public static final BlockItemTag STRUCTURES_NAQUADAH = tag("structures/reactors/naquadah");
 
-        private static BlockItemTagId tag(String name) {
-            Identifier tag = MekanismExtras.rl(name);
-            return BlockItemTagId.create(tag, tag);
+        private static BlockItemTag tag(String name) {
+            return BlockItemTag.create(MekanismExtras.rl(name));
         }
     }
 
@@ -64,7 +63,7 @@ public class GeneratorExtraTags {
         public static final TagKey<Chemical> POLONIUM208 = tag("polonium-208");
 
         private static TagKey<Chemical> tag(String name) {
-            return TagKey.create(Keys.CHEMICAL, MekanismExtras.rl(name));
+            return TagKey.create(MekanismAPI.CHEMICAL_REGISTRY_NAME, MekanismExtras.rl(name));
         }
     }
 }

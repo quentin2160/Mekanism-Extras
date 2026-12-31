@@ -1,5 +1,11 @@
 package com.jerry.mekextras.mixin;
 
+import java.util.Set;
+import java.util.LinkedHashSet;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import mekanism.common.block.attribute.AttributeUpgradeSupport;
+import mekanism.api.Upgrade;
+import com.jerry.mekextras.api.upgrade.ExtraUpgrade;
 import com.jerry.mekextras.common.block.attribute.ExtraAttributeUpgradeable;
 import com.jerry.mekextras.common.registries.ExtraBlocks;
 
@@ -24,6 +30,14 @@ import java.util.function.Supplier;
 
 @Mixin(value = MekanismBlockTypes.class, remap = false)
 public abstract class MixinMekanismBlockTypes {
+
+    // Mekanism 26.4 adds the creative upgrade through a tag, 26.1 needs the attribute to be replaced.
+    @Inject(method = "<clinit>", at = @At("TAIL"))
+    private static void mekextras$supportCreativeMiner(CallbackInfo ci) {
+        Set<Upgrade> supported = new LinkedHashSet<>(MekanismBlockTypes.DIGITAL_MINER.getOrThrow(AttributeUpgradeSupport.class).supportedUpgrades());
+        supported.add(ExtraUpgrade.CREATIVE);
+        MekanismBlockTypes.DIGITAL_MINER.add(AttributeUpgradeSupport.create(supported.toArray(new Upgrade[0])));
+    }
 
     @Inject(method = "createBin", at = @At("RETURN"))
     private static void injectBinUltimateToAbsolute(BinTier tier, Supplier<?> tile, Supplier<?> upgradeBlock, CallbackInfoReturnable<Machine<?>> cir) {

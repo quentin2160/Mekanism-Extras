@@ -35,14 +35,14 @@ public class GuiReinforcedMatrixStats extends GuiMekanismTile<TileEntityReinforc
         addRenderableWidget(new GuiMatrixEnergyGauge(GaugeType.STANDARD, this, 6, 13, 18, 60, tile::getMultiblock));
         addRateBar(30, MekanismLang.MATRIX_RECEIVING_RATE, ReinforcedMatrixMultiblockData::getExactLastInput);
         addRateBar(38, MekanismLang.MATRIX_OUTPUTTING_RATE, ReinforcedMatrixMultiblockData::getExactLastOutput);
-        addRenderableWidget(new GuiEnergyTab(this, _ -> GuiMatrixEnergyGauge.getTabInfo(tile.getMultiblock())));
+        addRenderableWidget(new GuiEnergyTab(this, () -> GuiMatrixEnergyGauge.getTabInfo(tile.getMultiblock())));
     }
 
     private void addRateBar(int x, MekanismLang label, Function<ReinforcedMatrixMultiblockData, MatrixEnergy> rate) {
         addRenderableWidget(new GuiVerticalRateBar(this, new IBarInfoHandler() {
 
             @Override
-            public Component getTooltip(IGuiWrapper gui) {
+            public Component getTooltip() {
                 return label.translate(ExtraEnergyDisplay.of(rate.apply(tile.getMultiblock())).format(Minecraft.getInstance().hasShiftDown()));
             }
 
@@ -55,7 +55,7 @@ public class GuiReinforcedMatrixStats extends GuiMekanismTile<TileEntityReinforc
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         renderTitleText(guiGraphics);
         ReinforcedMatrixMultiblockData multiBlock = tile.getMultiblock();
         MatrixEnergy transferCap = multiBlock.getExactTransferCap();
@@ -70,5 +70,6 @@ public class GuiReinforcedMatrixStats extends GuiMekanismTile<TileEntityReinforc
         drawScrollingString(guiGraphics, MekanismLang.MATRIX_CONSTITUENTS.translate(), 0, 102, TextAlignment.LEFT, subheadingTextColor(), 8, false);
         drawScrollingString(guiGraphics, MekanismLang.MATRIX_CELLS.translate(multiBlock.getCellCount()), 6, 111, TextAlignment.LEFT, titleTextColor(), getImageWidth() - 6, 8, false);
         drawScrollingString(guiGraphics, MekanismLang.MATRIX_PROVIDERS.translate(multiBlock.getProviderCount()), 6, 120, TextAlignment.LEFT, titleTextColor(), getImageWidth() - 6, 8, false);
+        super.drawForegroundText(guiGraphics, mouseX, mouseY);
     }
 }

@@ -4,7 +4,6 @@ import com.jerry.mekextras.common.tile.multiblock.TileEntityExtraInductionCell;
 import com.jerry.mekextras.common.tile.multiblock.TileEntityExtraInductionProvider;
 import com.jerry.mekextras.common.tile.multiblock.TileEntityReinforcedInductionCasing;
 import com.jerry.mekextras.common.tile.multiblock.TileEntityReinforcedInductionPort;
-
 import mekanism.common.integration.computer.BaseComputerHelper;
 import mekanism.common.integration.computer.Convertable;
 import mekanism.common.integration.computer.SpecialComputerMethodWrapper.ComputerIInventorySlotWrapper;
@@ -19,17 +18,16 @@ import mekanism.common.lib.multiblock.MultiblockCache.CacheSubstance;
 import mekanism.common.lib.multiblock.MultiblockData;
 import mekanism.common.lib.multiblock.Structure;
 import mekanism.common.util.WorldUtils;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.level.LevelReader;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map.Entry;
+import java.util.Map;
+import net.minecraft.world.level.Level;
 
 public class ReinforcedMatrixMultiblockData extends MultiblockData {
 
@@ -66,7 +64,7 @@ public class ReinforcedMatrixMultiblockData extends MultiblockData {
         super(tile);
         energyContainer = new ReinforcedMatrixEnergyContainer(this);
         inventorySlots.add(energyInputSlot = EnergyInventorySlot.drain(energyContainer, this, 146, 21));
-        inventorySlots.add(energyOutputSlot = EnergyInventorySlot.fillOrConvert(energyContainer, tile::getLevel, this, 146, 51, Section.INPUT));
+        inventorySlots.add(energyOutputSlot = EnergyInventorySlot.fillOrConvert(energyContainer, tile::getLevel, this, 146, 51));
         energyInputSlot.setSlotOverlay(SlotOverlay.PLUS);
         energyOutputSlot.setSlotOverlay(SlotOverlay.MINUS);
     }
@@ -103,47 +101,47 @@ public class ReinforcedMatrixMultiblockData extends MultiblockData {
     }
 
     public long[] getEnergyParts() {
-        return isClientSide() ? clientEnergy : writeParts(clientEnergy, energyContainer.getExactEnergy());
+        return isRemote() ? clientEnergy : writeParts(clientEnergy, energyContainer.getExactEnergy());
     }
 
     public long[] getMaxEnergyParts() {
-        return isClientSide() ? clientMaxEnergy : writeParts(clientMaxEnergy, energyContainer.getExactMaxEnergy());
+        return isRemote() ? clientMaxEnergy : writeParts(clientMaxEnergy, energyContainer.getExactMaxEnergy());
     }
 
     public long[] getTransferCapParts() {
-        return isClientSide() ? clientMaxTransfer : writeParts(clientMaxTransfer, energyContainer.getExactTransferCap());
+        return isRemote() ? clientMaxTransfer : writeParts(clientMaxTransfer, energyContainer.getExactTransferCap());
     }
 
     public long[] getLastInputParts() {
-        return isClientSide() ? clientLastInput : writeParts(clientLastInput, energyContainer.getExactLastInput());
+        return isRemote() ? clientLastInput : writeParts(clientLastInput, energyContainer.getExactLastInput());
     }
 
     public long[] getLastOutputParts() {
-        return isClientSide() ? clientLastOutput : writeParts(clientLastOutput, energyContainer.getExactLastOutput());
+        return isRemote() ? clientLastOutput : writeParts(clientLastOutput, energyContainer.getExactLastOutput());
     }
 
     public MatrixEnergy getExactEnergy() {
-        return isClientSide() ? MatrixEnergy.fromParts(clientEnergy[0], clientEnergy[1]) : energyContainer.getExactEnergy();
+        return isRemote() ? MatrixEnergy.fromParts(clientEnergy[0], clientEnergy[1]) : energyContainer.getExactEnergy();
     }
 
     public MatrixEnergy getExactMaxEnergy() {
-        return isClientSide() ? MatrixEnergy.fromParts(clientMaxEnergy[0], clientMaxEnergy[1]) : energyContainer.getExactMaxEnergy();
+        return isRemote() ? MatrixEnergy.fromParts(clientMaxEnergy[0], clientMaxEnergy[1]) : energyContainer.getExactMaxEnergy();
     }
 
     public MatrixEnergy getExactEnergyNeeded() {
-        return isClientSide() ? getExactEnergy().neededFor(getExactMaxEnergy()) : energyContainer.getExactEnergyNeeded();
+        return isRemote() ? getExactEnergy().neededFor(getExactMaxEnergy()) : energyContainer.getExactEnergyNeeded();
     }
 
     public MatrixEnergy getExactTransferCap() {
-        return isClientSide() ? MatrixEnergy.fromParts(clientMaxTransfer[0], clientMaxTransfer[1]) : energyContainer.getExactTransferCap();
+        return isRemote() ? MatrixEnergy.fromParts(clientMaxTransfer[0], clientMaxTransfer[1]) : energyContainer.getExactTransferCap();
     }
 
     public MatrixEnergy getExactLastInput() {
-        return isClientSide() ? MatrixEnergy.fromParts(clientLastInput[0], clientLastInput[1]) : energyContainer.getExactLastInput();
+        return isRemote() ? MatrixEnergy.fromParts(clientLastInput[0], clientLastInput[1]) : energyContainer.getExactLastInput();
     }
 
     public MatrixEnergy getExactLastOutput() {
-        return isClientSide() ? MatrixEnergy.fromParts(clientLastOutput[0], clientLastOutput[1]) : energyContainer.getExactLastOutput();
+        return isRemote() ? MatrixEnergy.fromParts(clientLastOutput[0], clientLastOutput[1]) : energyContainer.getExactLastOutput();
     }
 
     @Override
@@ -169,12 +167,12 @@ public class ReinforcedMatrixMultiblockData extends MultiblockData {
     }
 
     @Override
-    protected void updateEjectors(ServerLevel level) {
+    protected void updateEjectors(Level world) {
         energyOutputTargets.clear();
-        for (Entry<BlockPos, ValveData> entry : valves.entrySet()) {
-            TileEntityReinforcedInductionPort tile = WorldUtils.getTileEntity(TileEntityReinforcedInductionPort.class, level, entry.getKey());
+        for (Map.Entry<BlockPos, ValveData> entry : valves.entrySet()) {
+            TileEntityReinforcedInductionPort tile = WorldUtils.getTileEntity(TileEntityReinforcedInductionPort.class, world, entry.getKey());
             if (tile != null) {
-                tile.addEnergyTargetCapability(level, energyOutputTargets, entry.getValue().side);
+                tile.addEnergyTargetCapability(energyOutputTargets, entry.getValue().side);
             }
         }
     }
@@ -253,11 +251,11 @@ public class ReinforcedMatrixMultiblockData extends MultiblockData {
 
     @ComputerMethod(nameOverride = "getInstalledCells")
     public int getCellCount() {
-        return isClientSide() ? clientCells : energyContainer.getCells();
+        return isRemote() ? clientCells : energyContainer.getCells();
     }
 
     @ComputerMethod(nameOverride = "getInstalledProviders")
     public int getProviderCount() {
-        return isClientSide() ? clientProviders : energyContainer.getProviders();
+        return isRemote() ? clientProviders : energyContainer.getProviders();
     }
 }

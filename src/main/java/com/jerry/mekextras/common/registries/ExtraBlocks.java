@@ -16,6 +16,8 @@ import com.jerry.mekextras.common.block.prefab.BlockExtraFactoryMachine.BlockExt
 import com.jerry.mekextras.common.config.ExtraConfig;
 import com.jerry.mekextras.common.content.blocktype.ExtraFactory;
 import com.jerry.mekextras.common.item.block.ItemBlockExtraBin;
+import com.jerry.mekextras.common.item.block.ItemBlockExtraChemicalTank;
+import com.jerry.mekextras.common.item.block.ItemBlockExtraTooltip;
 import com.jerry.mekextras.common.item.block.ItemBlockExtraEnergyCube;
 import com.jerry.mekextras.common.item.block.machine.ItemBlockExtraFluidTank;
 import com.jerry.mekextras.common.resource.BlockExtraResourceInfo;
@@ -36,6 +38,7 @@ import com.jerry.mekextras.common.tile.transmitter.TileEntityExtraPressurizedTub
 import com.jerry.mekextras.common.tile.transmitter.TileEntityExtraThermodynamicConductor;
 import com.jerry.mekextras.common.tile.transmitter.TileEntityExtraUniversalCable;
 
+import mekanism.api.functions.ConstantPredicates;
 import mekanism.common.block.BlockOre;
 import mekanism.common.block.attribute.Attribute;
 import mekanism.common.block.prefab.BlockBasicMultiblock;
@@ -56,7 +59,7 @@ import mekanism.common.content.blocktype.BlockType;
 import mekanism.common.content.blocktype.BlockTypeTile;
 import mekanism.common.content.blocktype.FactoryType;
 import mekanism.common.content.blocktype.Machine;
-import mekanism.common.item.block.MekanismBlockItem;
+import mekanism.common.item.block.ItemBlockTooltip;
 import mekanism.common.recipe.IMekanismRecipeTypeProvider;
 import mekanism.common.recipe.MekanismRecipeType;
 import mekanism.common.recipe.lookup.cache.InputRecipeCache.DoubleItem;
@@ -103,12 +106,12 @@ public class ExtraBlocks {
     public static final Map<IResource, BlockRegistryObject<?, ?>> PROCESSED_RESOURCE_BLOCKS = new LinkedHashMap<>();
     public static final Map<OreType, OreBlockType> ORES = new LinkedHashMap<>();
 
-    private static final Table<ExtraFactoryTier, FactoryType, BlockRegistryObject<BlockExtraFactory<?>, MekanismBlockItem>> FACTORIES = HashBasedTable.create();
+    private static final Table<ExtraFactoryTier, FactoryType, BlockRegistryObject<BlockExtraFactory<?>, ItemBlockExtraTooltip<BlockExtraFactory<?>>>> FACTORIES = HashBasedTable.create();
 
     static {
         // factories
         for (ExtraFactoryTier tier : ExtraFactoryTier.VALUES) {
-            for (FactoryType type : FactoryType.VALUES) {
+            for (FactoryType type : FactoryType.values()) {
                 // Evolved Mekanism reserves its alloying factory type.
                 // if (MekanismExtras.hooks.evolvedMekanism.isLoaded() && type == EMFactoryType.ALLOYING) {
                 // continue;
@@ -127,7 +130,7 @@ public class ExtraBlocks {
             }
         }
         // ores
-        for (OreType ore : OreType.VALUES) {
+        for (OreType ore : OreType.values()) {
             if (ore == ExtraOreType.NAQUADAH) {
                 OreBlockType blocks = registerOre(ore);
                 ORES.put(ore, blocks);
@@ -143,8 +146,7 @@ public class ExtraBlocks {
 
     private static <BLOCK extends Block, ITEM extends BlockItem> BlockRegistryObject<BLOCK, ITEM> registerTieredBlock(IAdvancedTier tier, String suffix,
                                                                                                                       Function<Properties, ? extends BLOCK> blockCreator, BiFunction<BLOCK, Item.Properties, ITEM> itemCreator) {
-        return EXTRA_BLOCKS.register(tier.getAdvanceTier().getLowerName() + suffix, blockCreator, itemCreator)
-                .forItemHolder(holder -> holder.setNameColor(tier.getAdvanceTier().getTextColor()));
+        return EXTRA_BLOCKS.register(tier.getAdvanceTier().getLowerName() + suffix, blockCreator, itemCreator);
     }
 
     public static final BlockRegistryObject<BlockExtraBin, ItemBlockExtraBin> ABSOLUTE_BIN = registerBin(ExtraBlockTypes.ABSOLUTE_BIN);
@@ -152,18 +154,18 @@ public class ExtraBlocks {
     public static final BlockRegistryObject<BlockExtraBin, ItemBlockExtraBin> COSMIC_BIN = registerBin(ExtraBlockTypes.COSMIC_BIN);
     public static final BlockRegistryObject<BlockExtraBin, ItemBlockExtraBin> INFINITE_BIN = registerBin(ExtraBlockTypes.INFINITE_BIN);
 
-    public static final BlockRegistryObject<BlockBasicMultiblock<TileEntityReinforcedInductionCasing>, BlockItem> REINFORCED_INDUCTION_CASING = EXTRA_BLOCKS.register("reinforced_induction_casing", properties -> new BlockBasicMultiblock<>(ExtraBlockTypes.REINFORCED_INDUCTION_CASING, BlockBasicMultiblock.defaultProperties(properties).mapColor(MapColor.COLOR_LIGHT_GRAY)));
-    public static final BlockRegistryObject<BlockBasicMultiblock<TileEntityReinforcedInductionPort>, BlockItem> REINFORCED_INDUCTION_PORT = EXTRA_BLOCKS.register("reinforced_induction_port", properties -> new BlockBasicMultiblock<>(ExtraBlockTypes.REINFORCED_INDUCTION_PORT, BlockBasicMultiblock.defaultProperties(properties).mapColor(MapColor.COLOR_LIGHT_GRAY)));
+    public static final BlockRegistryObject<BlockBasicMultiblock<TileEntityReinforcedInductionCasing>, ItemBlockTooltip<BlockBasicMultiblock<TileEntityReinforcedInductionCasing>>> REINFORCED_INDUCTION_CASING = EXTRA_BLOCKS.register("reinforced_induction_casing", properties -> new BlockBasicMultiblock<>(ExtraBlockTypes.REINFORCED_INDUCTION_CASING, BlockBasicMultiblock.defaultProperties(properties).mapColor(MapColor.COLOR_LIGHT_GRAY)), ItemBlockTooltip::new);
+    public static final BlockRegistryObject<BlockBasicMultiblock<TileEntityReinforcedInductionPort>, ItemBlockTooltip<BlockBasicMultiblock<TileEntityReinforcedInductionPort>>> REINFORCED_INDUCTION_PORT = EXTRA_BLOCKS.register("reinforced_induction_port", properties -> new BlockBasicMultiblock<>(ExtraBlockTypes.REINFORCED_INDUCTION_PORT, BlockBasicMultiblock.defaultProperties(properties).mapColor(MapColor.COLOR_LIGHT_GRAY)), ItemBlockTooltip::new);
 
-    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>, BlockItem> ABSOLUTE_INDUCTION_CELL = registerInductionCell(ExtraBlockTypes.ABSOLUTE_INDUCTION_CELL);
-    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>, BlockItem> SUPREME_INDUCTION_CELL = registerInductionCell(ExtraBlockTypes.SUPREME_INDUCTION_CELL);
-    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>, BlockItem> COSMIC_INDUCTION_CELL = registerInductionCell(ExtraBlockTypes.COSMIC_INDUCTION_CELL);
-    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>, BlockItem> INFINITE_INDUCTION_CELL = registerInductionCell(ExtraBlockTypes.INFINITE_INDUCTION_CELL);
+    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>, ItemBlockExtraTooltip<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>>> ABSOLUTE_INDUCTION_CELL = registerInductionCell(ExtraBlockTypes.ABSOLUTE_INDUCTION_CELL);
+    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>, ItemBlockExtraTooltip<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>>> SUPREME_INDUCTION_CELL = registerInductionCell(ExtraBlockTypes.SUPREME_INDUCTION_CELL);
+    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>, ItemBlockExtraTooltip<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>>> COSMIC_INDUCTION_CELL = registerInductionCell(ExtraBlockTypes.COSMIC_INDUCTION_CELL);
+    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>, ItemBlockExtraTooltip<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>>> INFINITE_INDUCTION_CELL = registerInductionCell(ExtraBlockTypes.INFINITE_INDUCTION_CELL);
 
-    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>, BlockItem> ABSOLUTE_INDUCTION_PROVIDER = registerInductionProvider(ExtraBlockTypes.ABSOLUTE_INDUCTION_PROVIDER);
-    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>, BlockItem> SUPREME_INDUCTION_PROVIDER = registerInductionProvider(ExtraBlockTypes.SUPREME_INDUCTION_PROVIDER);
-    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>, BlockItem> COSMIC_INDUCTION_PROVIDER = registerInductionProvider(ExtraBlockTypes.COSMIC_INDUCTION_PROVIDER);
-    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>, BlockItem> INFINITE_INDUCTION_PROVIDER = registerInductionProvider(ExtraBlockTypes.INFINITE_INDUCTION_PROVIDER);
+    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>, ItemBlockExtraTooltip<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>>> ABSOLUTE_INDUCTION_PROVIDER = registerInductionProvider(ExtraBlockTypes.ABSOLUTE_INDUCTION_PROVIDER);
+    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>, ItemBlockExtraTooltip<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>>> SUPREME_INDUCTION_PROVIDER = registerInductionProvider(ExtraBlockTypes.SUPREME_INDUCTION_PROVIDER);
+    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>, ItemBlockExtraTooltip<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>>> COSMIC_INDUCTION_PROVIDER = registerInductionProvider(ExtraBlockTypes.COSMIC_INDUCTION_PROVIDER);
+    public static final BlockRegistryObject<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>, ItemBlockExtraTooltip<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>>> INFINITE_INDUCTION_PROVIDER = registerInductionProvider(ExtraBlockTypes.INFINITE_INDUCTION_PROVIDER);
 
     public static final BlockRegistryObject<BlockExtraEnergyCube, ItemBlockExtraEnergyCube> ABSOLUTE_ENERGY_CUBE = registerEnergyCube(ExtraBlockTypes.ABSOLUTE_ENERGY_CUBE);
     public static final BlockRegistryObject<BlockExtraEnergyCube, ItemBlockExtraEnergyCube> SUPREME_ENERGY_CUBE = registerEnergyCube(ExtraBlockTypes.SUPREME_ENERGY_CUBE);
@@ -175,42 +177,42 @@ public class ExtraBlocks {
     public static final BlockRegistryObject<BlockExtraFluidTank, ItemBlockExtraFluidTank> COSMIC_FLUID_TANK = registerFluidTank(ExtraBlockTypes.COSMIC_FLUID_TANK);
     public static final BlockRegistryObject<BlockExtraFluidTank, ItemBlockExtraFluidTank> INFINITE_FLUID_TANK = registerFluidTank(ExtraBlockTypes.INFINITE_FLUID_TANK);
 
-    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraUniversalCable>, BlockItem> ABSOLUTE_UNIVERSAL_CABLE = registerUniversalCable(ExtraBlockTypes.ABSOLUTE_UNIVERSAL_CABLE);
-    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraUniversalCable>, BlockItem> SUPREME_UNIVERSAL_CABLE = registerUniversalCable(ExtraBlockTypes.SUPREME_UNIVERSAL_CABLE);
-    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraUniversalCable>, BlockItem> COSMIC_UNIVERSAL_CABLE = registerUniversalCable(ExtraBlockTypes.COSMIC_UNIVERSAL_CABLE);
-    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraUniversalCable>, BlockItem> INFINITE_UNIVERSAL_CABLE = registerUniversalCable(ExtraBlockTypes.INFINITE_UNIVERSAL_CABLE);
+    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraUniversalCable>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraUniversalCable>>> ABSOLUTE_UNIVERSAL_CABLE = registerUniversalCable(ExtraBlockTypes.ABSOLUTE_UNIVERSAL_CABLE);
+    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraUniversalCable>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraUniversalCable>>> SUPREME_UNIVERSAL_CABLE = registerUniversalCable(ExtraBlockTypes.SUPREME_UNIVERSAL_CABLE);
+    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraUniversalCable>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraUniversalCable>>> COSMIC_UNIVERSAL_CABLE = registerUniversalCable(ExtraBlockTypes.COSMIC_UNIVERSAL_CABLE);
+    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraUniversalCable>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraUniversalCable>>> INFINITE_UNIVERSAL_CABLE = registerUniversalCable(ExtraBlockTypes.INFINITE_UNIVERSAL_CABLE);
 
-    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>, BlockItem> ABSOLUTE_MECHANICAL_PIPE = registerMechanicalPipe(ExtraBlockTypes.ABSOLUTE_MECHANICAL_PIPE);
-    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>, BlockItem> SUPREME_MECHANICAL_PIPE = registerMechanicalPipe(ExtraBlockTypes.SUPREME_MECHANICAL_PIPE);
-    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>, BlockItem> COSMIC_MECHANICAL_PIPE = registerMechanicalPipe(ExtraBlockTypes.COSMIC_MECHANICAL_PIPE);
-    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>, BlockItem> INFINITE_MECHANICAL_PIPE = registerMechanicalPipe(ExtraBlockTypes.INFINITE_MECHANICAL_PIPE);
+    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>, ItemBlockExtraTooltip<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>>> ABSOLUTE_MECHANICAL_PIPE = registerMechanicalPipe(ExtraBlockTypes.ABSOLUTE_MECHANICAL_PIPE);
+    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>, ItemBlockExtraTooltip<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>>> SUPREME_MECHANICAL_PIPE = registerMechanicalPipe(ExtraBlockTypes.SUPREME_MECHANICAL_PIPE);
+    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>, ItemBlockExtraTooltip<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>>> COSMIC_MECHANICAL_PIPE = registerMechanicalPipe(ExtraBlockTypes.COSMIC_MECHANICAL_PIPE);
+    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>, ItemBlockExtraTooltip<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>>> INFINITE_MECHANICAL_PIPE = registerMechanicalPipe(ExtraBlockTypes.INFINITE_MECHANICAL_PIPE);
 
-    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraPressurizedTube>, BlockItem> ABSOLUTE_PRESSURIZED_TUBE = registerPressurizedTube(ExtraBlockTypes.ABSOLUTE_PRESSURIZED_TUBE);
-    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraPressurizedTube>, BlockItem> SUPREME_PRESSURIZED_TUBE = registerPressurizedTube(ExtraBlockTypes.SUPREME_PRESSURIZED_TUBE);
-    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraPressurizedTube>, BlockItem> COSMIC_PRESSURIZED_TUBE = registerPressurizedTube(ExtraBlockTypes.COSMIC_PRESSURIZED_TUBE);
-    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraPressurizedTube>, BlockItem> INFINITE_PRESSURIZED_TUBE = registerPressurizedTube(ExtraBlockTypes.INFINITE_PRESSURIZED_TUBE);
+    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraPressurizedTube>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraPressurizedTube>>> ABSOLUTE_PRESSURIZED_TUBE = registerPressurizedTube(ExtraBlockTypes.ABSOLUTE_PRESSURIZED_TUBE);
+    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraPressurizedTube>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraPressurizedTube>>> SUPREME_PRESSURIZED_TUBE = registerPressurizedTube(ExtraBlockTypes.SUPREME_PRESSURIZED_TUBE);
+    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraPressurizedTube>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraPressurizedTube>>> COSMIC_PRESSURIZED_TUBE = registerPressurizedTube(ExtraBlockTypes.COSMIC_PRESSURIZED_TUBE);
+    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraPressurizedTube>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraPressurizedTube>>> INFINITE_PRESSURIZED_TUBE = registerPressurizedTube(ExtraBlockTypes.INFINITE_PRESSURIZED_TUBE);
 
-    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>, BlockItem> ABSOLUTE_LOGISTICAL_TRANSPORTER = registerLogisticalTransporter(ExtraBlockTypes.ABSOLUTE_LOGISTICAL_TRANSPORTER);
-    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>, BlockItem> SUPREME_LOGISTICAL_TRANSPORTER = registerLogisticalTransporter(ExtraBlockTypes.SUPREME_LOGISTICAL_TRANSPORTER);
-    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>, BlockItem> COSMIC_LOGISTICAL_TRANSPORTER = registerLogisticalTransporter(ExtraBlockTypes.COSMIC_LOGISTICAL_TRANSPORTER);
-    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>, BlockItem> INFINITE_LOGISTICAL_TRANSPORTER = registerLogisticalTransporter(ExtraBlockTypes.INFINITE_LOGISTICAL_TRANSPORTER);
+    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>, ItemBlockExtraTooltip<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>>> ABSOLUTE_LOGISTICAL_TRANSPORTER = registerLogisticalTransporter(ExtraBlockTypes.ABSOLUTE_LOGISTICAL_TRANSPORTER);
+    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>, ItemBlockExtraTooltip<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>>> SUPREME_LOGISTICAL_TRANSPORTER = registerLogisticalTransporter(ExtraBlockTypes.SUPREME_LOGISTICAL_TRANSPORTER);
+    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>, ItemBlockExtraTooltip<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>>> COSMIC_LOGISTICAL_TRANSPORTER = registerLogisticalTransporter(ExtraBlockTypes.COSMIC_LOGISTICAL_TRANSPORTER);
+    public static final BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>, ItemBlockExtraTooltip<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>>> INFINITE_LOGISTICAL_TRANSPORTER = registerLogisticalTransporter(ExtraBlockTypes.INFINITE_LOGISTICAL_TRANSPORTER);
 
-    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>, BlockItem> ABSOLUTE_THERMODYNAMIC_CONDUCTOR = registerThermodynamicConductor(ExtraBlockTypes.ABSOLUTE_THERMODYNAMIC_CONDUCTOR);
-    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>, BlockItem> SUPREME_THERMODYNAMIC_CONDUCTOR = registerThermodynamicConductor(ExtraBlockTypes.SUPREME_THERMODYNAMIC_CONDUCTOR);
-    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>, BlockItem> COSMIC_THERMODYNAMIC_CONDUCTOR = registerThermodynamicConductor(ExtraBlockTypes.COSMIC_THERMODYNAMIC_CONDUCTOR);
-    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>, BlockItem> INFINITE_THERMODYNAMIC_CONDUCTOR = registerThermodynamicConductor(ExtraBlockTypes.INFINITE_THERMODYNAMIC_CONDUCTOR);
+    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>>> ABSOLUTE_THERMODYNAMIC_CONDUCTOR = registerThermodynamicConductor(ExtraBlockTypes.ABSOLUTE_THERMODYNAMIC_CONDUCTOR);
+    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>>> SUPREME_THERMODYNAMIC_CONDUCTOR = registerThermodynamicConductor(ExtraBlockTypes.SUPREME_THERMODYNAMIC_CONDUCTOR);
+    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>>> COSMIC_THERMODYNAMIC_CONDUCTOR = registerThermodynamicConductor(ExtraBlockTypes.COSMIC_THERMODYNAMIC_CONDUCTOR);
+    public static final BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>>> INFINITE_THERMODYNAMIC_CONDUCTOR = registerThermodynamicConductor(ExtraBlockTypes.INFINITE_THERMODYNAMIC_CONDUCTOR);
 
-    public static final BlockRegistryObject<BlockTileModel<TileEntityExtraChemicalTank, Machine<TileEntityExtraChemicalTank>>, MekanismBlockItem> ABSOLUTE_CHEMICAL_TANK = registerChemicalTank(ExtraBlockTypes.ABSOLUTE_CHEMICAL_TANK);
-    public static final BlockRegistryObject<BlockTileModel<TileEntityExtraChemicalTank, Machine<TileEntityExtraChemicalTank>>, MekanismBlockItem> SUPREME_CHEMICAL_TANK = registerChemicalTank(ExtraBlockTypes.SUPREME_CHEMICAL_TANK);
-    public static final BlockRegistryObject<BlockTileModel<TileEntityExtraChemicalTank, Machine<TileEntityExtraChemicalTank>>, MekanismBlockItem> COSMIC_CHEMICAL_TANK = registerChemicalTank(ExtraBlockTypes.COSMIC_CHEMICAL_TANK);
-    public static final BlockRegistryObject<BlockTileModel<TileEntityExtraChemicalTank, Machine<TileEntityExtraChemicalTank>>, MekanismBlockItem> INFINITE_CHEMICAL_TANK = registerChemicalTank(ExtraBlockTypes.INFINITE_CHEMICAL_TANK);
+    public static final BlockRegistryObject<BlockTileModel<TileEntityExtraChemicalTank, Machine<TileEntityExtraChemicalTank>>, ItemBlockExtraChemicalTank> ABSOLUTE_CHEMICAL_TANK = registerChemicalTank(ExtraBlockTypes.ABSOLUTE_CHEMICAL_TANK);
+    public static final BlockRegistryObject<BlockTileModel<TileEntityExtraChemicalTank, Machine<TileEntityExtraChemicalTank>>, ItemBlockExtraChemicalTank> SUPREME_CHEMICAL_TANK = registerChemicalTank(ExtraBlockTypes.SUPREME_CHEMICAL_TANK);
+    public static final BlockRegistryObject<BlockTileModel<TileEntityExtraChemicalTank, Machine<TileEntityExtraChemicalTank>>, ItemBlockExtraChemicalTank> COSMIC_CHEMICAL_TANK = registerChemicalTank(ExtraBlockTypes.COSMIC_CHEMICAL_TANK);
+    public static final BlockRegistryObject<BlockTileModel<TileEntityExtraChemicalTank, Machine<TileEntityExtraChemicalTank>>, ItemBlockExtraChemicalTank> INFINITE_CHEMICAL_TANK = registerChemicalTank(ExtraBlockTypes.INFINITE_CHEMICAL_TANK);
 
-    public static final BlockRegistryObject<BlockLargeCapRadioactiveWasteBarrel, BlockItem> ABSOLUTE_RADIOACTIVE_WASTE_BARREL = registryWasteBarrel(ExtraBlockTypes.ABSOLUTE_RADIOACTIVE_WASTE_BARREL);
-    public static final BlockRegistryObject<BlockLargeCapRadioactiveWasteBarrel, BlockItem> SUPREME_RADIOACTIVE_WASTE_BARREL = registryWasteBarrel(ExtraBlockTypes.SUPREME_RADIOACTIVE_WASTE_BARREL);
-    public static final BlockRegistryObject<BlockLargeCapRadioactiveWasteBarrel, BlockItem> COSMIC_RADIOACTIVE_WASTE_BARREL = registryWasteBarrel(ExtraBlockTypes.COSMIC_RADIOACTIVE_WASTE_BARREL);
-    public static final BlockRegistryObject<BlockLargeCapRadioactiveWasteBarrel, BlockItem> INFINITE_RADIOACTIVE_WASTE_BARREL = registryWasteBarrel(ExtraBlockTypes.INFINITE_RADIOACTIVE_WASTE_BARREL);
+    public static final BlockRegistryObject<BlockLargeCapRadioactiveWasteBarrel, ItemBlockExtraTooltip<BlockLargeCapRadioactiveWasteBarrel>> ABSOLUTE_RADIOACTIVE_WASTE_BARREL = registryWasteBarrel(ExtraBlockTypes.ABSOLUTE_RADIOACTIVE_WASTE_BARREL);
+    public static final BlockRegistryObject<BlockLargeCapRadioactiveWasteBarrel, ItemBlockExtraTooltip<BlockLargeCapRadioactiveWasteBarrel>> SUPREME_RADIOACTIVE_WASTE_BARREL = registryWasteBarrel(ExtraBlockTypes.SUPREME_RADIOACTIVE_WASTE_BARREL);
+    public static final BlockRegistryObject<BlockLargeCapRadioactiveWasteBarrel, ItemBlockExtraTooltip<BlockLargeCapRadioactiveWasteBarrel>> COSMIC_RADIOACTIVE_WASTE_BARREL = registryWasteBarrel(ExtraBlockTypes.COSMIC_RADIOACTIVE_WASTE_BARREL);
+    public static final BlockRegistryObject<BlockLargeCapRadioactiveWasteBarrel, ItemBlockExtraTooltip<BlockLargeCapRadioactiveWasteBarrel>> INFINITE_RADIOACTIVE_WASTE_BARREL = registryWasteBarrel(ExtraBlockTypes.INFINITE_RADIOACTIVE_WASTE_BARREL);
 
-    public static final BlockRegistryObject<BlockTileModel<TileEntityAdvancedElectricPump, Machine<TileEntityAdvancedElectricPump>>, MekanismBlockItem> ADVANCED_ELECTRIC_PUMP = EXTRA_BLOCKS.registerMekItem("advanced_electric_pump",
+    public static final BlockRegistryObject<BlockTileModel<TileEntityAdvancedElectricPump, Machine<TileEntityAdvancedElectricPump>>, ItemBlockTooltip<BlockTileModel<TileEntityAdvancedElectricPump, Machine<TileEntityAdvancedElectricPump>>>> ADVANCED_ELECTRIC_PUMP = EXTRA_BLOCKS.registerDetails("advanced_electric_pump",
             properties -> new BlockTileModel<>(ExtraBlockTypes.ADVANCED_ELECTRIC_PUMP, BlockTile.defaultProperties(properties).mapColor(BlockResourceInfo.STEEL.getMapColor())))
             .forItemHolder(holder -> holder
                     .addAttachmentOnlyContainers(ContainerType.FLUID, () -> FluidTanksBuilder.builder()
@@ -220,21 +222,20 @@ public class ExtraBlocks {
                             .addFluidDrainSlot(0)
                             .addOutput()
                             .addEnergy()
-                            .build())
-                    .addAttachedContainerCapabilities(ContainerType.ENERGY, () -> EnergyContainerBuilder.upgradeableUsageStorageCreator(ExtraBlockTypes.ADVANCED_ELECTRIC_PUMP, false),
-                            ExtraConfig.extraUsageConfig, ExtraConfig.extraStorageConfig, MekanismConfig.gear));
+                            .build()));
 
     private static BlockRegistryObject<Block, BlockItem> registerResourceBlock(BlockExtraResourceInfo resource) {
-        return EXTRA_BLOCKS.registerSimple("block_" + resource.getRegistrySuffix(), resource::modifyProperties, properties -> resource.modifyProperties(properties, null));
+        return EXTRA_BLOCKS.register("block_" + resource.getRegistrySuffix(), properties -> new Block(resource.modifyProperties(properties)),
+                (block, properties) -> new BlockItem(block, resource.burnsInFire() ? properties : properties.fireResistant()));
     }
 
     public static OreBlockType registerOre(OreType ore) {
         String name = ore.getResource().getRegistrySuffix() + "_ore";
-        BlockRegistryObject<BlockOre, BlockItem> stoneOre = EXTRA_BLOCKS.register(name, properties -> new BlockExtraOre(ore,
+        BlockRegistryObject<BlockOre, ItemBlockTooltip<BlockOre>> stoneOre = EXTRA_BLOCKS.register(name, properties -> new BlockExtraOre(ore,
                 BlockStateHelper.applyLightLevelAdjustments(properties).strength(3, 3).requiresCorrectToolForDrops().mapColor(MapColor.STONE)
-                        .instrument(NoteBlockInstrument.BASEDRUM)));
-        BlockRegistryObject<BlockOre, BlockItem> endOre = EXTRA_BLOCKS.register("end_" + name, () -> Properties.ofFullCopy(stoneOre.value()),
-                properties -> new BlockExtraOre(ore, properties.mapColor(MapColor.SAND).strength(3, 9)), BlockItem::new);
+                        .instrument(NoteBlockInstrument.BASEDRUM)), ItemBlockTooltip::new);
+        BlockRegistryObject<BlockOre, ItemBlockTooltip<BlockOre>> endOre = EXTRA_BLOCKS.register("end_" + name, () -> Properties.ofFullCopy(stoneOre.value()),
+                properties -> new BlockExtraOre(ore, properties.mapColor(MapColor.SAND).strength(3, 9)), ItemBlockTooltip::new);
         return new OreBlockType(stoneOre, endOre);
     }
 
@@ -246,17 +247,17 @@ public class ExtraBlocks {
                         .build()));
     }
 
-    private static BlockRegistryObject<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>, BlockItem> registerInductionCell(BlockTypeTile<TileEntityExtraInductionCell> type) {
+    private static BlockRegistryObject<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>, ItemBlockExtraTooltip<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>>> registerInductionCell(BlockTypeTile<TileEntityExtraInductionCell> type) {
         ExtraInductionCellTier tier = (ExtraInductionCellTier) type.getOrThrow(ExtraAttributeTier.class).tier();
-        return registerTieredBlock(tier, "_induction_cell", properties -> new BlockTile<>(type, BlockTile.defaultProperties(properties).mapColor(tier.getAdvanceTier().getMapColor())),
-                (block, properties) -> new BlockItem(block, properties.component(ExtraDataComponents.INDUCTION_CELL_TIER, tier)))
-                .forItemHolder(holder -> holder.addAttachmentOnlyContainers(ContainerType.ENERGY, () -> EnergyContainerBuilder.basicCreator(tier::getMaxEnergy)));
+        return registerTieredBlock(tier, "_induction_cell", properties -> new BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>(type, BlockTile.defaultProperties(properties).mapColor(tier.getAdvanceTier().getMapColor())),
+                (block, properties) -> new ItemBlockExtraTooltip<BlockTile<TileEntityExtraInductionCell, BlockTypeTile<TileEntityExtraInductionCell>>>(block, false, tier.getAdvanceTier(), properties.component(ExtraDataComponents.INDUCTION_CELL_TIER, tier)))
+                .forItemHolder(holder -> holder.addAttachmentOnlyContainers(ContainerType.ENERGY, () -> EnergyContainerBuilder.basicCreator(ConstantPredicates.ZERO, tier::getMaxEnergy)));
     }
 
-    private static BlockRegistryObject<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>, BlockItem> registerInductionProvider(BlockTypeTile<TileEntityExtraInductionProvider> type) {
+    private static BlockRegistryObject<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>, ItemBlockExtraTooltip<BlockTile<TileEntityExtraInductionProvider, BlockTypeTile<TileEntityExtraInductionProvider>>>> registerInductionProvider(BlockTypeTile<TileEntityExtraInductionProvider> type) {
         ExtraInductionProviderTier tier = (ExtraInductionProviderTier) type.getOrThrow(ExtraAttributeTier.class).tier();
         return registerTieredBlock(tier, "_induction_provider", properties -> new BlockTile<>(type, BlockTile.defaultProperties(properties).mapColor(tier.getAdvanceTier().getMapColor())),
-                (block, properties) -> new BlockItem(block, properties.component(ExtraDataComponents.INDUCTION_PROVIDER_TIER, tier)));
+                (block, properties) -> new ItemBlockExtraTooltip<>(block, false, tier.getAdvanceTier(), properties.component(ExtraDataComponents.INDUCTION_PROVIDER_TIER, tier)));
     }
 
     private static BlockRegistryObject<BlockExtraEnergyCube, ItemBlockExtraEnergyCube> registerEnergyCube(Machine<TileEntityExtraEnergyCube> type) {
@@ -265,8 +266,7 @@ public class ExtraBlocks {
                 .forItemHolder(holder -> holder.addAttachmentOnlyContainers(ContainerType.ITEM, () -> ItemSlotsBuilder.builder()
                         .addEnergy()
                         .addDrainEnergy()
-                        .build())
-                        .addAttachedContainerCapabilities(ContainerType.ENERGY, () -> EnergyContainerBuilder.creator(ExtraComponentBackedEnergyCubeContainer::create), ExtraConfig.extraTierConfig));
+                        .build()));
     }
 
     private static BlockRegistryObject<BlockExtraFluidTank, ItemBlockExtraFluidTank> registerFluidTank(Machine<TileEntityExtraFluidTank> type) {
@@ -282,44 +282,50 @@ public class ExtraBlocks {
                                 .build()));
     }
 
-    private static BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraUniversalCable>, BlockItem> registerUniversalCable(BlockTypeTile<TileEntityExtraUniversalCable> type) {
+    private static BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraUniversalCable>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraUniversalCable>>> registerUniversalCable(BlockTypeTile<TileEntityExtraUniversalCable> type) {
         return registerTieredBlock(type, "_universal_cable", properties -> new BlockSmallTransmitter<>(type, properties),
-                (block, properties) -> new BlockItem(block, properties
-                        .component(ExtraDataComponents.CABLE_TIER, ExtraCableTier.from(Attribute.getTierNN(block, CableTier.class)))));
+                (block, properties) -> {
+                    ExtraCableTier tier = ExtraCableTier.from(Attribute.getTierNN(block, CableTier.class));
+                    return new ItemBlockExtraTooltip<>(block, false, tier.getAdvanceTier(), properties.component(ExtraDataComponents.CABLE_TIER, tier));
+                });
     }
 
-    private static BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>, BlockItem> registerMechanicalPipe(BlockTypeTile<TileEntityExtraMechanicalPipe> type) {
+    private static BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>, ItemBlockExtraTooltip<BlockLargeTransmitter<TileEntityExtraMechanicalPipe>>> registerMechanicalPipe(BlockTypeTile<TileEntityExtraMechanicalPipe> type) {
         return registerTieredBlock(type, "_mechanical_pipe", properties -> new BlockLargeTransmitter<>(type, properties),
-                (block, properties) -> new BlockItem(block, properties
-                        .component(ExtraDataComponents.PIPE_TIER, ExtraPipeTier.from(Attribute.getTierNN(block, PipeTier.class)))));
+                (block, properties) -> {
+                    ExtraPipeTier tier = ExtraPipeTier.from(Attribute.getTierNN(block, PipeTier.class));
+                    return new ItemBlockExtraTooltip<>(block, false, tier.getAdvanceTier(), properties.component(ExtraDataComponents.PIPE_TIER, tier));
+                });
     }
 
-    private static BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraPressurizedTube>, BlockItem> registerPressurizedTube(BlockTypeTile<TileEntityExtraPressurizedTube> type) {
+    private static BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraPressurizedTube>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraPressurizedTube>>> registerPressurizedTube(BlockTypeTile<TileEntityExtraPressurizedTube> type) {
         return registerTieredBlock(type, "_pressurized_tube", properties -> new BlockSmallTransmitter<>(type, properties),
-                (block, properties) -> new BlockItem(block, properties
-                        .component(ExtraDataComponents.TUBE_TIER, ExtraTubeTier.from(Attribute.getTierNN(block, TubeTier.class)))));
+                (block, properties) -> {
+                    ExtraTubeTier tier = ExtraTubeTier.from(Attribute.getTierNN(block, TubeTier.class));
+                    return new ItemBlockExtraTooltip<>(block, false, tier.getAdvanceTier(), properties.component(ExtraDataComponents.TUBE_TIER, tier));
+                });
     }
 
-    private static BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>, BlockItem> registerLogisticalTransporter(BlockTypeTile<TileEntityExtraLogisticalTransporter> type) {
+    private static BlockRegistryObject<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>, ItemBlockExtraTooltip<BlockLargeTransmitter<TileEntityExtraLogisticalTransporter>>> registerLogisticalTransporter(BlockTypeTile<TileEntityExtraLogisticalTransporter> type) {
         return registerTieredBlock(type, "_logistical_transporter", properties -> new BlockLargeTransmitter<>(type, properties),
-                (block, properties) -> new BlockItem(block, properties
-                        .component(ExtraDataComponents.TRANSPORTER_TIER, ExtraTransporterTier.from(Attribute.getTierNN(block, TransporterTier.class)))));
+                (block, properties) -> {
+                    ExtraTransporterTier tier = ExtraTransporterTier.from(Attribute.getTierNN(block, TransporterTier.class));
+                    return new ItemBlockExtraTooltip<>(block, false, tier.getAdvanceTier(), properties.component(ExtraDataComponents.TRANSPORTER_TIER, tier));
+                });
     }
 
-    private static BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>, BlockItem> registerThermodynamicConductor(BlockTypeTile<TileEntityExtraThermodynamicConductor> type) {
+    private static BlockRegistryObject<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>, ItemBlockExtraTooltip<BlockSmallTransmitter<TileEntityExtraThermodynamicConductor>>> registerThermodynamicConductor(BlockTypeTile<TileEntityExtraThermodynamicConductor> type) {
         return registerTieredBlock(type, "_thermodynamic_conductor", properties -> new BlockSmallTransmitter<>(type, properties),
-                (block, properties) -> new BlockItem(block, properties
-                        .component(ExtraDataComponents.CONDUCTOR_TIER, ExtraConductorTier.from(Attribute.getTierNN(block, ConductorTier.class)))));
+                (block, properties) -> {
+                    ExtraConductorTier tier = ExtraConductorTier.from(Attribute.getTierNN(block, ConductorTier.class));
+                    return new ItemBlockExtraTooltip<>(block, false, tier.getAdvanceTier(), properties.component(ExtraDataComponents.CONDUCTOR_TIER, tier));
+                });
     }
 
-    private static BlockRegistryObject<BlockTileModel<TileEntityExtraChemicalTank, Machine<TileEntityExtraChemicalTank>>, MekanismBlockItem> registerChemicalTank(Machine<TileEntityExtraChemicalTank> type) {
+    private static BlockRegistryObject<BlockTileModel<TileEntityExtraChemicalTank, Machine<TileEntityExtraChemicalTank>>, ItemBlockExtraChemicalTank> registerChemicalTank(Machine<TileEntityExtraChemicalTank> type) {
         ExtraChemicalTankTier tier = (ExtraChemicalTankTier) type.getOrThrow(ExtraAttributeTier.class).tier();
         return registerTieredBlock(tier, "_chemical_tank", properties -> new BlockTileModel<>(type, BlockTile.defaultProperties(properties).mapColor(tier.getAdvanceTier().getMapColor())),
-                (block, properties) -> new MekanismBlockItem(block, properties
-                        .component(ExtraDataComponents.CHEMICAL_TANK_TIER, tier)
-                        .component(MekanismDataComponents.DUMP_MODE, GasMode.IDLE)
-                        .component(MekanismDataComponents.EJECTOR, AttachedEjector.DEFAULT)
-                        .component(MekanismDataComponents.SIDE_CONFIG, AttachedSideConfig.CHEMICAL_TANK)))
+                (block, properties) -> new ItemBlockExtraChemicalTank(block, tier, properties))
                 .forItemHolder(holder -> holder
                         .addAttachedContainerCapabilities(ContainerType.CHEMICAL, () -> ChemicalTanksBuilder.builder()
                                 .addContainer(ExtraComponentBackedChemicalTankTank::create).build())
@@ -329,13 +335,13 @@ public class ExtraBlocks {
                                 .build()));
     }
 
-    private static BlockRegistryObject<BlockLargeCapRadioactiveWasteBarrel, BlockItem> registryWasteBarrel(BlockTypeTile<TileEntityLargeCapRadioactiveWasteBarrel> type) {
+    private static BlockRegistryObject<BlockLargeCapRadioactiveWasteBarrel, ItemBlockExtraTooltip<BlockLargeCapRadioactiveWasteBarrel>> registryWasteBarrel(BlockTypeTile<TileEntityLargeCapRadioactiveWasteBarrel> type) {
         RadioactiveWasteBarrelTier tier = (RadioactiveWasteBarrelTier) type.getOrThrow(ExtraAttributeTier.class).tier();
         return registerTieredBlock(tier, "_radioactive_waste_barrel", properties -> new BlockLargeCapRadioactiveWasteBarrel(type, properties),
-                (block, properties) -> new BlockItem(block, properties.component(ExtraDataComponents.WASTE_BARREL_TIER, tier)));
+                (block, properties) -> new ItemBlockExtraTooltip<>(block, false, tier.getAdvanceTier(), properties.component(ExtraDataComponents.WASTE_BARREL_TIER, tier)));
     }
 
-    private static <TILE extends TileEntityExtraFactory<?>> BlockRegistryObject<BlockExtraFactory<?>, MekanismBlockItem> registerFactory(ExtraFactory<TILE> type) {
+    private static <TILE extends TileEntityExtraFactory<?>> BlockRegistryObject<BlockExtraFactory<?>, ItemBlockExtraTooltip<BlockExtraFactory<?>>> registerFactory(ExtraFactory<TILE> type) {
         ExtraFactoryTier tier = (ExtraFactoryTier) type.getOrThrow(ExtraAttributeTier.class).tier();
         FactoryType factoryType = type.getFactoryType();
         AttachedSideConfig sideConfig = switch (factoryType) {
@@ -344,10 +350,9 @@ public class ExtraBlocks {
             case COMBINING -> AttachedSideConfig.EXTRA_MACHINE;
             case PURIFYING, INJECTING -> AttachedSideConfig.ADVANCED_MACHINE_INPUT_ONLY;
         };
-        BlockRegistryObject<BlockExtraFactory<?>, MekanismBlockItem> factory = registerTieredBlock(tier, "_" + factoryType.getSerializedName() + "_factory", properties -> new BlockExtraFactory<>(type, properties),
-                (block, properties) -> new MekanismBlockItem(block, properties
+        BlockRegistryObject<BlockExtraFactory<?>, ItemBlockExtraTooltip<BlockExtraFactory<?>>> factory = registerTieredBlock(tier, "_" + factoryType.getRegistryNameComponent() + "_factory", properties -> new BlockExtraFactory<>(type, properties),
+                (block, properties) -> new ItemBlockExtraTooltip<>(block, true, tier.getAdvanceTier(), properties
                         .component(ExtraDataComponents.FACTORY_TIER, tier)
-                        .component(MekanismDataComponents.FACTORY_TYPE, factoryType)
                         .component(MekanismDataComponents.SORTING, false)
                         .component(MekanismDataComponents.EJECTOR, AttachedEjector.DEFAULT)
                         .component(MekanismDataComponents.SIDE_CONFIG, sideConfig)));
@@ -371,7 +376,7 @@ public class ExtraBlocks {
                         .build());
                 case COMPRESSING, INJECTING, PURIFYING -> holder
                         .addAttachmentOnlyContainers(ContainerType.CHEMICAL, () -> ChemicalTanksBuilder.builder()
-                                .addBasic(256 * TileEntityAdvancedElectricMachine.MAX_GAS * processes, (IMekanismRecipeTypeProvider<?, ?, ?, ?, ? extends ItemChemical<?>>) switch (factoryType) {
+                                .addBasic(256 * TileEntityAdvancedElectricMachine.MAX_GAS * processes, (IMekanismRecipeTypeProvider<?, ?, ? extends ItemChemical<?>>) switch (factoryType) {
                                     case COMPRESSING -> MekanismRecipeType.COMPRESSING;
                                     case INJECTING -> MekanismRecipeType.INJECTING;
                                     case PURIFYING -> MekanismRecipeType.PURIFYING;
@@ -402,7 +407,6 @@ public class ExtraBlocks {
                         .addEnergy()
                         .build());
             }
-            holder.addAttachedContainerCapabilities(ContainerType.ENERGY, () -> EnergyContainerBuilder.upgradeableUsageStorageCreator(type, false), MekanismConfig.usage, MekanismConfig.gear);
         });
         return factory;
     }
@@ -414,12 +418,12 @@ public class ExtraBlocks {
      * @param type - recipe type to add to the Factory
      * @return factory with defined tier and recipe type
      */
-    public static BlockRegistryObject<BlockExtraFactory<?>, MekanismBlockItem> getExtraFactory(ExtraFactoryTier tier, FactoryType type) {
+    public static BlockRegistryObject<BlockExtraFactory<?>, ItemBlockExtraTooltip<BlockExtraFactory<?>>> getExtraFactory(ExtraFactoryTier tier, FactoryType type) {
         return FACTORIES.get(tier, type);
     }
 
     @SuppressWarnings("unchecked")
-    public static BlockRegistryObject<BlockExtraFactory<?>, MekanismBlockItem>[] getExtraFactoryBlocks() {
+    public static BlockRegistryObject<BlockExtraFactory<?>, ItemBlockExtraTooltip<BlockExtraFactory<?>>>[] getExtraFactoryBlocks() {
         return FACTORIES.values().toArray(new BlockRegistryObject[0]);
     }
 

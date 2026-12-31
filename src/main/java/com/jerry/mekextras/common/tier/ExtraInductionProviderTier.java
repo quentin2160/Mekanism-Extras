@@ -74,7 +74,7 @@ public enum ExtraInductionProviderTier implements IAdvancedTier, TooltipProvider
 
     @Override
     public void addToTooltip(TooltipContext context, Consumer<Component> builder, TooltipFlag flag, DataComponentGetter components) {
-        builder.accept(MekanismLang.INDUCTION_PORT_OUTPUT_RATE.translateColored(getAdvanceTier().getTextColor(), EnumColor.GRAY, EnergyDisplay.of(getOutput(), flag.hasShiftDown())));
+        builder.accept(MekanismLang.INDUCTION_PORT_OUTPUT_RATE.translateColored(getAdvanceTier().getTextColor(), EnumColor.GRAY, EnergyDisplay.of(getOutput())));
     }
 
     public void setConfigReference(CachedLongValue outputReference) {

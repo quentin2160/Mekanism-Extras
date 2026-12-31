@@ -23,6 +23,7 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 
 import java.util.List;
+import net.neoforged.neoforge.fluids.FluidType;
 
 @JeiPlugin
 public class ExtrasJEI implements IModPlugin {
@@ -34,12 +35,12 @@ public class ExtrasJEI implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        registration.addIngredientInfo(ExtraFluids.RICH_NAQUADAH_FUEL.asStack(FluidInstance.BUCKET_VOLUME), NeoForgeTypes.FLUID_STACK,
+        registration.addIngredientInfo(ExtraFluids.RICH_NAQUADAH_FUEL.asStack(FluidType.BUCKET_VOLUME), NeoForgeTypes.FLUID_STACK,
                 ExtrasLang.RECIPE_VIEWER_INFO_RICH_NAQUADAH_FUEL.translate());
-        registration.addIngredientInfo(ExtraFluids.RICH_URANIUM_FUEL.asStack(FluidInstance.BUCKET_VOLUME), NeoForgeTypes.FLUID_STACK,
+        registration.addIngredientInfo(ExtraFluids.RICH_URANIUM_FUEL.asStack(FluidType.BUCKET_VOLUME), NeoForgeTypes.FLUID_STACK,
                 ExtrasLang.RECIPE_VIEWER_INFO_RICH_URANIUM_FUEL.translate());
         if (MekanismExtras.hooks.mekanismGenerators.isLoaded()) {
-            registration.addIngredientInfo(GenExtraFluids.POLONIUM_CONTAINING_SOLUTION.asStack(FluidInstance.BUCKET_VOLUME), NeoForgeTypes.FLUID_STACK,
+            registration.addIngredientInfo(GenExtraFluids.POLONIUM_CONTAINING_SOLUTION.asStack(FluidType.BUCKET_VOLUME), NeoForgeTypes.FLUID_STACK,
                     GenExtraLang.RECIPE_VIEWER_INFO_POLONIUM_CONTAINING_SOLUTION.translate());
         }
     }

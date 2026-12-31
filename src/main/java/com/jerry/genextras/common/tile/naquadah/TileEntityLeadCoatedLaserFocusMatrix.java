@@ -3,10 +3,8 @@ package com.jerry.genextras.common.tile.naquadah;
 import com.jerry.genextras.common.config.GeneratorsExtraConfig;
 import com.jerry.genextras.common.content.naquadah.NaquadahReactorMultiblockData;
 import com.jerry.genextras.common.registries.GenExtraBlocks;
-
 import mekanism.api.lasers.ILaserReceptor;
 import mekanism.common.lib.transaction.TransactionHelper;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +31,7 @@ public class TileEntityLeadCoatedLaserFocusMatrix extends TileEntityNaquadahReac
 
     @Override
     public InteractionResult onRightClick(Level level, Player player) {
-        if (player.hasInfiniteMaterials()) {
+        if (!level.isClientSide() && player.isCreative()) {
             NaquadahReactorMultiblockData multiblock = getMultiblock();
             if (multiblock.isFormed()) {
                 try (Transaction transaction = TransactionHelper.openTransactionSafe()) {
@@ -44,6 +42,7 @@ public class TileEntityLeadCoatedLaserFocusMatrix extends TileEntityNaquadahReac
                 return InteractionResult.SUCCESS_SERVER;
             }
         }
+        //TODO - 26.1: Don't call super on the client side if it was successful?
         return super.onRightClick(level, player);
     }
 

@@ -12,10 +12,13 @@ dependencies {
 //    modCompileOnly(forge.jer)
 
     // Mekanism
-    compileOnly(forge.mekanism)
-    compileOnly(variantOf(forge.mekanism) { classifier("additions") })
-    compileOnly(variantOf(forge.mekanism) { classifier("generators") })
-    compileOnly(variantOf(forge.mekanism) { classifier("tools") })
+    // Mekanism has not published a 26.1.2 build. Put the four jars in gradle/libs, their version is set in forge.versions.toml.
+    def mekanismJars = files(["Mekanism", "MekanismAdditions", "MekanismGenerators", "MekanismTools"].collect { "gradle/libs/${it}-${forge.versions.mekanism.get()}.jar" })
+    def missingJars = mekanismJars.files.findAll { !it.exists() }
+    if (!missingJars.empty) {
+        throw new GradleException("Missing Mekanism jars, copy them to gradle/libs: ${missingJars*.name.join(', ')}")
+    }
+    compileOnly(mekanismJars)
 
 //    compileOnly(forge.mekanismcovers)
 //    compileOnly(forge.evolvedmekanism)
@@ -23,7 +26,6 @@ dependencies {
 //    compileOnly(forge.mekmm)
 
     compileOnly(forge.ae2)
-    compileOnly(forge.guideme)
     // Crt
 //    compileOnly(forge.crt)
 
@@ -31,20 +33,17 @@ dependencies {
 //    compileOnly(forge.mysticalagriculture)
 
     // CC: Tweaked
+    compileOnly(forge.cc.tweaked.common.api)
     compileOnly(forge.cc.tweaked.core.api)
     compileOnly(forge.cc.tweaked.forge.api)
 
     // WAILA-likes
     compileOnly(forge.jade)
-    compileOnly(forge.top)
     compileOnly(forge.wthit)
 
     switch (waila) {
         case 'jade':
             localRuntime(forge.jade)
-            break
-        case 'top':
-            localRuntime(forge.top)
             break
         // Enable when forge.wthit points to a NeoForge build.
 //        case 'wthit':
@@ -53,18 +52,14 @@ dependencies {
         case 'none':
             break
         default:
-            throw new GradleException("Expected -Pwaila=jade, top or none, got '${waila}'")
+            throw new GradleException("Expected -Pwaila=jade or none, got '${waila}'")
     }
 
     // Standard runtime mods //
 //    localRuntime(forge.modernfix)
-    localRuntime(forge.ferritecore)
 
     // Mekanism
-    localRuntime(forge.mekanism)
-    localRuntime(variantOf(forge.mekanism) { classifier("additions") })
-    localRuntime(variantOf(forge.mekanism) { classifier("generators") })
-    localRuntime(variantOf(forge.mekanism) { classifier("tools") })
+    localRuntime(mekanismJars)
 
 //    localRuntime(forge.mekanismcovers)
 //    localRuntime(forge.igleelibrary)
@@ -73,8 +68,6 @@ dependencies {
 //    localRuntime(forge.mekmm)
 
 
-    localRuntime(forge.guideme)
-    localRuntime(forge.ae2)
 
     // Crt
 //    localRuntime(forge.crt)
@@ -99,8 +92,6 @@ dependencies {
     }
 
     // Client-only runtime mods //
-    clientLocalRuntime(forge.sodium)
-    clientLocalRuntime(forge.iris)
 //    clientLocalRuntime(forge.modernui)
 
     //////////////////////////////////////////////////////

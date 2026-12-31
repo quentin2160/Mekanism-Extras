@@ -1,8 +1,11 @@
 {
   "pack": {
     "description": "Mekanism Extras",
-    "min_format": 104,
-    "max_format": 129
+    "min_format": 84,
+    "max_format": [
+      101,
+      1
+    ]
   },
   "overlays": {
     "entries": [
@@ -14,8 +17,11 @@
           }
         ],
         "directory": "generators-compat",
-        "min_format": 104,
-        "max_format": 129
+        "min_format": 84,
+        "max_format": [
+          101,
+          1
+        ]
       },
       {
         "neoforge:conditions": [
@@ -25,8 +31,11 @@
           }
         ],
         "directory": "mekmm-compat",
-        "min_format": 104,
-        "max_format": 129
+        "min_format": 84,
+        "max_format": [
+          101,
+          1
+        ]
       },
       {
         "neoforge:conditions": [
@@ -36,8 +45,11 @@
           }
         ],
         "directory": "mekaf-compat",
-        "min_format": 104,
-        "max_format": 129
+        "min_format": 84,
+        "max_format": [
+          101,
+          1
+        ]
       }
     ]
   }

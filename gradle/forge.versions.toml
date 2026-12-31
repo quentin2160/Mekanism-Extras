@@ -1,27 +1,23 @@
 [versions]
-jei = "32.5.0.18"
+jei = "29.54.0.123"
 # emi = "1.1.22+1.21.1"
 # crt = "21.0.35"
-guideme = "26.4.3-alpha"
-ae2 = "26.4.1-alpha"
-mekanism = "26.4.1-10.8.0.89"
+ae2 = "26.1.15-beta"
+# Mekanism has no published 26.1.2 build: the jars are read from gradle/libs, see dependencies.gradle.
+mekanism = "26.1.2-10.8.0.homebaked"
 # shimmer = "1.20.1-0.2.4"
-ccTweaked = "1.123.1"
-wthit = "mojmap-22.1.0"
+ccTweaked = "1.120.0"
+wthit = "neo-19.0.1"
 # cucumber = "8035802"
 # mysticalagriculture = "10120346"
 
 ## modrinth maven ##
-sodium = "mc26.4-0.9.4-neoforge"
-iris = "1.12.5+26.4.1-neoforge"
 # modernui = "RM220vWV" #3.12.0.2
-jade = "26.4.3+neoforge"
+jade = "26.1.12+neoforge"
 # jer = "1.6.0.17"
-ferritecore = "9.0.0-neoforge"
 # modernfix = "4SPHwiDB" # 5.24.3+mc1.21.1
 
 ## curseforge maven ##
-top = "10496144" # 26.4_neo-17.0.1
 # mekanismcovers = "6071684"
 # igleelibrary = "7000755"
 # evolvedmekanism = "7321395"
@@ -33,31 +29,26 @@ top = "10496144" # 26.4_neo-17.0.1
 
 
 [libraries]
-jei-common-api      = { module = "mezz.jei:jei-26.4.1-common-api", version.ref = "jei" }
-jei-neoforge-api    = { module = "mezz.jei:jei-26.4.1-neoforge-api", version.ref = "jei" }
-jei-neoforge-impl   = { module = "mezz.jei:jei-26.4.1-neoforge", version.ref = "jei" }
+jei-common-api      = { module = "mezz.jei:jei-26.1.2-common-api", version.ref = "jei" }
+jei-neoforge-api    = { module = "mezz.jei:jei-26.1.2-neoforge-api", version.ref = "jei" }
+jei-neoforge-impl   = { module = "mezz.jei:jei-26.1.2-neoforge", version.ref = "jei" }
 # emi                 = { module = "dev.emi:emi-neoforge", version.ref = "emi" }
 # jer                 = { module = "maven.modrinth:just-enough-resources-jer", version.ref = "jer" }
 
-guideme             = { module = "org.appliedenergistics:guideme", version.ref = "guideme" }
 ae2                 = { module = "org.appliedenergistics:appliedenergistics2", version.ref = "ae2" }
 
-cc-tweaked-core-api   = { module = "cc.tweaked:cc-tweaked-26.4.1-core-api", version.ref = "ccTweaked" }
-cc-tweaked-forge-api  = { module = "cc.tweaked:cc-tweaked-26.4.1-forge-api", version.ref = "ccTweaked" }
-cc-tweaked-forge-impl = { module = "cc.tweaked:cc-tweaked-26.4.1-forge", version.ref = "ccTweaked" }
+cc-tweaked-common-api = { module = "cc.tweaked:cc-tweaked-26.1.2-common-api", version.ref = "ccTweaked" }
+cc-tweaked-core-api   = { module = "cc.tweaked:cc-tweaked-26.1.2-core-api", version.ref = "ccTweaked" }
+cc-tweaked-forge-api  = { module = "cc.tweaked:cc-tweaked-26.1.2-forge-api", version.ref = "ccTweaked" }
+cc-tweaked-forge-impl = { module = "cc.tweaked:cc-tweaked-26.1.2-forge", version.ref = "ccTweaked" }
 
-mekanism            = { module = "mekanism:Mekanism", version.ref = "mekanism" }
 # shimmer             = { module = "com.lowdragmc.shimmer:Shimmer-forge", version.ref = "shimmer" }
 # crt                 = { module = "com.blamejared.crafttweaker:CraftTweaker-neoforge-1.21.1", version.ref = "crt" }
 # cucumber            = { module = "curse.maven:cucumber-272335", version.ref = "cucumber" }
 # mysticalagriculture = { module = "curse.maven:mystical-agriculture-246640", version.ref = "mysticalagriculture" }
 
 jade                = { module = "maven.modrinth:jade", version.ref = "jade" }
-top                 = { module = "curse.maven:the-one-probe-245211", version.ref = "top" }
-wthit               = { module = "mcp.mobius.waila:wthit", version.ref = "wthit" }
-sodium              = { module = "maven.modrinth:sodium", version.ref = "sodium" }
-iris                = { module = "maven.modrinth:iris", version.ref = "iris" }
-ferritecore         = { module = "maven.modrinth:uXXizFIs", version.ref = "ferritecore" }
+wthit               = { module = "mcp.mobius.waila:wthit-api", version.ref = "wthit" }
 # modernfix           = { module = "maven.modrinth:modernfix", version.ref = "modernfix" }
 # modernui            = { module = "maven.modrinth:modern-ui", version.ref = "modernui" }
 

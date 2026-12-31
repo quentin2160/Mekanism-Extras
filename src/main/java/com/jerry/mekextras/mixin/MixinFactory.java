@@ -4,7 +4,7 @@ import com.jerry.mekextras.common.block.attribute.ExtraAttributeUpgradeable;
 import com.jerry.mekextras.common.registries.ExtraBlocks;
 import com.jerry.mekextras.common.tier.ExtraFactoryTier;
 
-import mekanism.api.text.IHasTranslationKey;
+import mekanism.api.text.ILangEntry;
 import mekanism.common.block.attribute.AttributeFactoryType;
 import mekanism.common.content.blocktype.BlockType;
 import mekanism.common.content.blocktype.Factory;
@@ -21,7 +21,7 @@ import java.util.function.Supplier;
 @Mixin(value = Factory.class, remap = false)
 public abstract class MixinFactory extends BlockType {
 
-    public MixinFactory(IHasTranslationKey description) {
+    public MixinFactory(ILangEntry description) {
         super(description);
     }
 

@@ -5,19 +5,22 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:copy_components",
-            "include": [
-              "mekanism:lock",
-              "mekanism:items"
-            ],
-            "source": "block_entity"
-          },
-          "name": "mekanism_extras:supreme_bin"
+          "name": "mekanism_extras:supreme_bin",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "mekanism:lock",
+                "mekanism:items"
+              ],
+              "source": "block_entity"
+            }
+          ]
         }
       ],
       "name": "main",
-      "rolls": 1
+      "rolls": 1,
+      "bonus_rolls": 0.0
     }
   ],
   "random_sequence": "mekanism_extras:blocks/supreme_bin"

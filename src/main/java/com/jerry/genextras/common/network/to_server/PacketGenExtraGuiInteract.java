@@ -3,12 +3,10 @@ package com.jerry.genextras.common.network.to_server;
 import com.jerry.genextras.common.tile.naquadah.TileEntityNaquadahReactorCasing;
 import com.jerry.genextras.common.tile.naquadah.TileEntityNaquadahReactorLogicAdapter;
 import com.jerry.genextras.common.tile.naquadah.TileEntityNaquadahReactorLogicAdapter.NaquadahReactorLogic;
-
 import mekanism.api.functions.TriConsumer;
 import mekanism.common.network.IMekanismPacket;
 import mekanism.common.network.PacketUtils;
 import mekanism.common.tile.base.TileEntityMekanism;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -18,10 +16,13 @@ import net.minecraft.util.ByIdMap.OutOfBoundsStrategy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
 import io.netty.buffer.ByteBuf;
-
 import java.util.function.IntFunction;
+import mekanism.common.util.WorldUtils;
+import mekanism.generators.common.tile.fission.TileEntityFissionReactorCasing;
+import mekanism.generators.common.tile.fission.TileEntityFissionReactorLogicAdapter;
+import mekanism.generators.common.tile.fission.TileEntityFissionReactorLogicAdapter.FissionReactorLogic;
+import mekanism.generators.common.tile.fusion.TileEntityFusionReactorLogicAdapter.FusionReactorLogic;
 
 /**
  * Used for informing the server that an action happened in a GUI
@@ -55,7 +56,8 @@ public record PacketGenExtraGuiInteract(GenExtraGuiInteraction interaction, Bloc
     @Override
     public void handle(IPayloadContext context) {
         Player player = context.player();
-        if (PacketUtils.blockEntity(context, tilePosition) instanceof TileEntityMekanism tile) {
+        TileEntityMekanism tile = WorldUtils.getTileEntity(TileEntityMekanism.class, player.level(), tilePosition);
+        if (tile != null) {
             interaction.consume(tile, player, extra);
         }
     }

@@ -3,7 +3,6 @@ package com.jerry.mekextras.common.tile;
 import com.jerry.mekextras.common.block.attribute.ExtraAttribute;
 import com.jerry.mekextras.common.capabilities.fluid.ExtraFluidTankFluidTank;
 import com.jerry.mekextras.common.tier.ExtraFluidTankTier;
-
 import mekanism.api.AutomationType;
 import mekanism.api.IConfigurable;
 import mekanism.api.IContentsListener;
@@ -38,8 +37,6 @@ import mekanism.common.upgrade.FluidTankUpgradeData;
 import mekanism.common.upgrade.IUpgradeData;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.ResourceUtils;
-import mekanism.common.util.ValueUtils;
-
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -52,7 +49,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ProblemReporter.ScopedCollector;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -62,16 +58,14 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-
 import org.jetbrains.annotations.Range;
 import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.Nullable;
-
 import java.util.function.Supplier;
+import mekanism.common.util.NBTUtils;
+import net.minecraft.util.ProblemReporter;
 
 public class TileEntityExtraFluidTank extends TileEntityMekanism implements IConfigurable, IFluidContainerManager {
-
-    private static final ContainerEditMode DEFAULT_EDIT_MODE = ContainerEditMode.BOTH;
 
     @UnknownNullability// Initialized via getInitialFluidTanks
     @WrappingComputerMethod(wrapper = ComputerFluidTankWrapper.class,
@@ -83,7 +77,7 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
     @Nullable
     private BelowContainerCache<FluidResource, IFluidTank> belowTankCache;
 
-    private ContainerEditMode editMode = DEFAULT_EDIT_MODE;
+    private ContainerEditMode editMode = ContainerEditMode.BOTH;
 
     public final ExtraFluidTankTier tier;
 
@@ -118,6 +112,8 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
     protected IContainerHolder<IFluidTank> getInitialFluidTanks(IContentsListener listener) {
         MekContainerHelper<IFluidTank> builder = MekContainerHelper.forSideWithOverrides(facingSupplier);
         // Note: We add an override to the top of the fluid tank, to handle valve contents being inserted
+        //TODO - 26.1: Should we add it as relative side top or Direction.UP? We used to use direction up, and this is technically the same
+        // because our fluid tanks don't support being placed on their side, but which implementation would be more robust?
         fluidTank = builder.addContainer(ExtraFluidTankFluidTank.create(this, listener),
                 (tank, side) -> side == RelativeSide.TOP ? new ValveFluidTankWrapper(tank, this::getValveJournal) : tank);
         return builder.build();
@@ -126,8 +122,8 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
     @Override
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSide(facingSupplier);
-        builder.addContainer(inputSlot = FluidInventorySlot.input(fluidTank, listener, 146, 19, Section.INPUT));
-        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 146, 51, Section.RESULT));
+        builder.addContainer(inputSlot = FluidInventorySlot.input(fluidTank, listener, 146, 19));
+        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 146, 51));
         inputSlot.setSlotOverlay(SlotOverlay.INPUT);
         outputSlot.setSlotOverlay(SlotOverlay.OUTPUT);
         return builder.build();
@@ -180,7 +176,7 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
                 belowTankCache = new BelowContainerCache<>(Capabilities.FLUID, level, worldPosition);
             }
             int toEmit = tier.getTransferRate();
-            IFluidTank below = belowTankCache.getContainer(ValveFluidTankWrapper.class);
+            IFluidTank below = belowTankCache.getContainer(ExtraFluidTankFluidTank.class);
             if (below != null) {
                 // If the block below this tank, is also a tank. Only emit as much as it might be able to accept.
                 // This prevents it then trying to go up the chain back to this tank and any ones above it
@@ -196,8 +192,8 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
     }
 
     @Override
-    public void setLevel(Level level) {
-        super.setLevel(level);
+    public void setLevel(Level world) {
+        super.setLevel(world);
         // Invalidate the cache as if the level changed then it might no longer be valid
         belowTankCache = null;
     }
@@ -205,13 +201,13 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
     @Override
     public void writeSustainedData(ValueOutput output) {
         super.writeSustainedData(output);
-        output.store(SerializationConstants.EDIT_MODE, ContainerEditMode.CODEC, editMode);
+        NBTUtils.writeEnum(output, SerializationConstants.EDIT_MODE, editMode);
     }
 
     @Override
     public void readSustainedData(ValueInput input) {
         super.readSustainedData(input);
-        this.editMode = input.read(SerializationConstants.EDIT_MODE, ContainerEditMode.CODEC).orElse(DEFAULT_EDIT_MODE);
+        NBTUtils.setEnumIfPresent(input, SerializationConstants.EDIT_MODE, ContainerEditMode.BY_ID, mode -> editMode = mode);
     }
 
     @Override
@@ -223,7 +219,7 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
     @Override
     protected void applyImplicitComponents(DataComponentGetter input) {
         super.applyImplicitComponents(input);
-        editMode = input.getOrDefault(MekanismDataComponents.EDIT_MODE, DEFAULT_EDIT_MODE);
+        editMode = input.getOrDefault(MekanismDataComponents.EDIT_MODE, editMode);
     }
 
     @Override
@@ -238,9 +234,11 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
 
     @Override
     public InteractionResult onSneakRightClick(Level level, Player player) {
+        if (!level.isClientSide()) {
         setActive(!getActive());
         level.playSound(null, getBlockPos().getX(), getBlockPos().getY(), getBlockPos().getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.3F, 1);
-        return InteractionResult.SUCCESS_SERVER;
+        }
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -306,7 +304,7 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
     @Override
     public void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        lightUpdateDelay = input.getIntOr(SerializationConstants.DELAY, 0);
+        lightUpdateDelay = input.getIntOr(SerializationConstants.DELAY, lightUpdateDelay);
     }
 
     @Override
@@ -318,9 +316,11 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
     @Override
     public void writeReducedUpdatedTag(ValueOutput output) {
         super.writeReducedUpdatedTag(output);
+        //updateTag.put(SerializationConstants.FLUID, fluidTank.getFluid().saveOptional(provider));
+        //updateTag.put(SerializationConstants.VALVE, valveFluid.saveOptional(provider));
         output.putFloat(SerializationConstants.SCALE, prevScale);
-
-        ValueUtils.storeNonEmpty(output, SerializationConstants.FLUID, fluidTank);
+        //TODO - 26.1: Re-evaluate this alternate encoding further (check history)
+        NBTUtils.storeNonEmpty(output, SerializationConstants.FLUID, fluidTank);
         if (!valveJournal.fluid.isEmpty()) {
             output.store(SerializationConstants.VALVE, FluidResource.CODEC, valveJournal.fluid);
         }
@@ -329,7 +329,9 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
     @Override
     public void handleUpdateTag(ValueInput input) {
         super.handleUpdateTag(input);
-        float scale = input.getFloatOr(SerializationConstants.SCALE, 0);
+        //input.child(SerializationConstants.FLUID).ifPresent(fluidTank::deserialize);
+        //valveFluid = input.read(SerializationConstants.VALVE, FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY);
+        float scale = input.getFloatOr(SerializationConstants.SCALE, prevScale);
         if (lightUpdateDelay == 0 && MekanismUtils.scaleChanged(prevScale, scale)) {
             if (prevScale == 0 || scale == 0) {
                 // If it was empty and no longer is, or wasn't empty and now is empty we want to recheck the block
@@ -343,7 +345,7 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
 
         prevScale = scale;
 
-        ValueUtils.readOrEmpty(input, SerializationConstants.FLUID, fluidTank);
+        NBTUtils.readOrEmpty(input, SerializationConstants.FLUID, fluidTank);
         valveJournal.fluid = input.read(SerializationConstants.VALVE, FluidResource.CODEC).orElse(FluidResource.EMPTY);
     }
 
@@ -380,7 +382,7 @@ public class TileEntityExtraFluidTank extends TileEntityMekanism implements ICon
         private int valve;
 
         public void onTransfer(FluidResource resource, TransactionContext transaction) {
-            if (level != null && !level.isClientSide()) {
+            if (!isRemote()) {
                 updateSnapshots(transaction);
                 valve = SharedConstants.TICKS_PER_SECOND;
                 fluid = resource;

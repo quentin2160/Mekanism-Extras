@@ -3,7 +3,6 @@ package com.jerry.mekextras.common.attachments.containers.item;
 import com.jerry.mekextras.common.inventory.slot.ExtraBinInventorySlot;
 import com.jerry.mekextras.common.registries.ExtraDataComponents;
 import com.jerry.mekextras.common.tier.ExtraBinTier;
-
 import mekanism.api.AutomationType;
 import mekanism.api.SerializationConstants;
 import mekanism.api.functions.ConstantPredicates;
@@ -14,17 +13,15 @@ import mekanism.common.component.containers.item.ComponentBackedInventorySlot;
 import mekanism.common.component.containers.resource.AttachedResources;
 import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.util.ItemAccessUtils;
-
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-
 import org.jetbrains.annotations.Range;
 import org.jspecify.annotations.Nullable;
-
 import java.util.Objects;
+import mekanism.common.item.block.ItemBlockBin;
 
 public class ExtraComponentBackedBinInventorySlot extends ComponentBackedInventorySlot {
 

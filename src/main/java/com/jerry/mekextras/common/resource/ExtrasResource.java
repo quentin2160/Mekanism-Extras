@@ -1,15 +1,14 @@
 package com.jerry.mekextras.common.resource;
 
 import com.jerry.mekextras.common.resource.ore.ExtraOreType;
+import com.jerry.mekextras.common.tags.BlockItemTag;
 import com.jerry.mekextras.common.tags.MekanismExtrasTags.BlockItems;
 
 import mekanism.common.resource.IResource;
 import mekanism.common.resource.ResourceType;
 
-import net.minecraft.tags.BlockItemTagId;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Item.Properties;
 
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
@@ -28,20 +27,20 @@ public enum ExtrasResource implements IResource {
     private final String name;
     private final int tint;
     // OreType initializes ExtraResource while adding the naquadah ore.
-    private final Supplier<BlockItemTagId> oreTag;
+    private final Supplier<BlockItemTag> oreTag;
     private final boolean isVanilla;
     private final BlockExtraResourceInfo resourceBlockInfo;
     private final BlockExtraResourceInfo rawResourceBlockInfo;
 
-    ExtrasResource(String name, int tint, BlockItemTagId oreTag) {
+    ExtrasResource(String name, int tint, BlockItemTag oreTag) {
         this(name, tint, () -> oreTag, true, null, null);
     }
 
-    ExtrasResource(String name, int tint, Supplier<BlockItemTagId> oreTag, BlockExtraResourceInfo resourceBlockInfo, BlockExtraResourceInfo rawResourceBlockInfo) {
+    ExtrasResource(String name, int tint, Supplier<BlockItemTag> oreTag, BlockExtraResourceInfo resourceBlockInfo, BlockExtraResourceInfo rawResourceBlockInfo) {
         this(name, tint, oreTag, false, resourceBlockInfo, rawResourceBlockInfo);
     }
 
-    ExtrasResource(String name, int tint, Supplier<BlockItemTagId> oreTag, boolean isVanilla, BlockExtraResourceInfo resourceBlockInfo, BlockExtraResourceInfo rawResourceBlockInfo) {
+    ExtrasResource(String name, int tint, Supplier<BlockItemTag> oreTag, boolean isVanilla, BlockExtraResourceInfo resourceBlockInfo, BlockExtraResourceInfo rawResourceBlockInfo) {
         this.name = name;
         this.tint = tint;
         this.oreTag = oreTag;
@@ -80,10 +79,5 @@ public enum ExtrasResource implements IResource {
     @Nullable
     public BlockExtraResourceInfo getRawResourceBlockInfo() {
         return rawResourceBlockInfo;
-    }
-
-    @Override
-    public Properties modifyProperties(Properties properties, @Nullable ResourceType resourceType) {
-        return resourceBlockInfo.modifyProperties(properties, resourceType);
     }
 }

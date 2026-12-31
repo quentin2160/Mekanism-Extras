@@ -2,10 +2,8 @@
   "type": "mekanism:purifying",
   "chemical_input": {
     "amount": 2,
-    "ingredient": "mekanism:oxygen"
+    "chemical": "mekanism:oxygen"
   },
-  "experience": 0.8,
-  "group": "mekanism_extras:clump_naquadah",
   "item_input": {
     "count": 1,
     "ingredient": "#c:storage_blocks/raw_naquadah"

@@ -1,28 +1,25 @@
 {
   "type": "mekanism:reaction",
   "duration": 60,
-  "experience": 1.2,
   "fluid_input": {
     "amount": 200,
     "ingredient": "mekanism_extras:fluorinated_naquadah_uranium_fuel"
   },
   "chemical_input": {
     "amount": 200,
-    "ingredient": "mekanism:osmium"
+    "chemical": "mekanism:osmium"
   },
   "item_input": {
     "count": 1,
     "ingredient": "#c:dusts/osmium"
   },
   "energy_required": 1000,
-  "output": {
-    "chemical": {
-      "amount": 200,
-      "id": "mekanism_extras:naquadah_uranium_fuel"
-    },
-    "item": {
-      "count": 1,
-      "id": "mekanism:shard_osmium"
-    }
+  "item_output": {
+    "count": 1,
+    "id": "mekanism:shard_osmium"
+  },
+  "chemical_output": {
+    "amount": 200,
+    "id": "mekanism_extras:naquadah_uranium_fuel"
   }
 }

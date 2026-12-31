@@ -4,21 +4,23 @@ import com.jerry.mekextras.MekanismExtras;
 import com.jerry.mekextras.api.tier.AdvancedTier;
 import com.jerry.mekextras.api.tier.ExtraAlloyTier;
 import com.jerry.mekextras.common.item.ItemAlloyRadiance;
+import com.jerry.mekextras.api.upgrade.ExtraUpgrade;
 import com.jerry.mekextras.common.item.ItemExtraAlloy;
+import com.jerry.mekextras.common.item.ItemExtraQIODrive;
 import com.jerry.mekextras.common.item.ItemExtraTierInstaller;
 import com.jerry.mekextras.common.resource.ExtrasResource;
 import com.jerry.mekextras.common.tier.ExtraQIODriveTier;
 
-import mekanism.common.component.qio.DriveContents;
-import mekanism.common.component.qio.DriveMetadata;
-import mekanism.common.component.qio.DriveMetadata.DriveCapacity;
+import mekanism.api.Upgrade;
+import mekanism.common.item.ItemUpgrade;
 import mekanism.common.registration.impl.ItemDeferredRegister;
 import mekanism.common.registration.impl.ItemRegistryObject;
-import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.resource.IResource;
 import mekanism.common.resource.ResourceType;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
 
@@ -31,13 +33,18 @@ import java.util.Objects;
 public class ExtraItems {
 
     public static final ItemDeferredRegister EXTRA_ITEMS = new ItemDeferredRegister(MekanismExtras.MOD_ID);
+    static {
+        // The upgrade items below read the constants that are appended while Mekanism's enum initializes.
+        ExtraUpgrade.init();
+    }
+
     public static final Table<ResourceType, ExtrasResource, ItemRegistryObject<Item>> PROCESSED_RESOURCES = HashBasedTable.create();
 
     // QIO Drives
-    public static final ItemRegistryObject<Item> COLLAPSE_QIO_DRIVE = registerQIODrive(ExtraQIODriveTier.COLLAPSE);
-    public static final ItemRegistryObject<Item> GAMMA_QIO_DRIVE = registerQIODrive(ExtraQIODriveTier.GAMMA);
-    public static final ItemRegistryObject<Item> BLACK_HOLE_QIO_DRIVE = registerQIODrive(ExtraQIODriveTier.BLACK_HOLE);
-    public static final ItemRegistryObject<Item> SINGULARITY_QIO_DRIVE = registerQIODrive(ExtraQIODriveTier.SINGULARITY);
+    public static final ItemRegistryObject<ItemExtraQIODrive> COLLAPSE_QIO_DRIVE = registerQIODrive(ExtraQIODriveTier.COLLAPSE);
+    public static final ItemRegistryObject<ItemExtraQIODrive> GAMMA_QIO_DRIVE = registerQIODrive(ExtraQIODriveTier.GAMMA);
+    public static final ItemRegistryObject<ItemExtraQIODrive> BLACK_HOLE_QIO_DRIVE = registerQIODrive(ExtraQIODriveTier.BLACK_HOLE);
+    public static final ItemRegistryObject<ItemExtraQIODrive> SINGULARITY_QIO_DRIVE = registerQIODrive(ExtraQIODriveTier.SINGULARITY);
 
     public static final ItemRegistryObject<ItemExtraTierInstaller> ABSOLUTE_TIER_INSTALLER = registerInstaller(null, AdvancedTier.ABSOLUTE);
     public static final ItemRegistryObject<ItemExtraTierInstaller> SUPREME_TIER_INSTALLER = registerInstaller(AdvancedTier.ABSOLUTE, AdvancedTier.SUPREME);
@@ -61,10 +68,14 @@ public class ExtraItems {
     public static final ItemRegistryObject<Item> ENRICHED_SHINING = EXTRA_ITEMS.register("enriched_shining", Rarity.RARE);
     public static final ItemRegistryObject<Item> ENRICHED_SPECTRUM = EXTRA_ITEMS.register("enriched_spectrum", Rarity.EPIC);
 
+    public static final ItemRegistryObject<ItemUpgrade> STACK_UPGRADE = registerUpgrade(ExtraUpgrade.STACK);
+    public static final ItemRegistryObject<ItemUpgrade> IONIC_MEMBRANE_UPGRADE = registerUpgrade(ExtraUpgrade.IONIC_MEMBRANE);
+    public static final ItemRegistryObject<ItemUpgrade> CREATIVE_UPGRADE = registerUpgrade(ExtraUpgrade.CREATIVE);
+
     public static final ItemRegistryObject<Item> DUST_RADIANCE = EXTRA_ITEMS.register("dust_radiance");
 
     static {
-        for (ResourceType type : ResourceType.VALUES) {
+        for (ResourceType type : ResourceType.values()) {
             for (ExtrasResource resource : ExtrasResource.VALUES) {
                 if (resource.has(type)) {
                     PROCESSED_RESOURCES.put(type, resource, registerResource(type, resource));
@@ -73,20 +84,27 @@ public class ExtraItems {
         }
     }
 
-    private static ItemRegistryObject<Item> registerQIODrive(ExtraQIODriveTier tier) {
-        return EXTRA_ITEMS.register("qio_drive_" + tier.getSerializedName(), tier.getAdvanceTier(), properties -> properties.stacksTo(1)
-                .component(MekanismDataComponents.DRIVE_METADATA, new DriveMetadata(0, 0, new DriveCapacity(tier.getCount(), tier.getTypes())))
-                .component(MekanismDataComponents.DRIVE_CONTENTS, DriveContents.EMPTY));
+    private static ItemRegistryObject<ItemExtraQIODrive> registerQIODrive(ExtraQIODriveTier tier) {
+        return EXTRA_ITEMS.registerItem("qio_drive_" + tier.getSerializedName(), properties -> new ItemExtraQIODrive(tier, properties));
+    }
+
+    private static ItemRegistryObject<ItemUpgrade> registerUpgrade(Upgrade type) {
+        return EXTRA_ITEMS.registerItem("upgrade_" + type.getSerializedName(), properties -> new ItemUpgrade(type, properties));
     }
 
     private static ItemRegistryObject<ItemExtraTierInstaller> registerInstaller(@Nullable AdvancedTier fromTier, AdvancedTier toTier) {
         // Ensure the name is lower case as with concatenating with values from enums it may not be
-        return EXTRA_ITEMS.registerItem(toTier.getLowerName() + "_tier_installer", properties -> new ItemExtraTierInstaller(fromTier, toTier, properties))
-                .setNameColor(toTier.getTextColor());
+        return EXTRA_ITEMS.registerItem(toTier.getLowerName() + "_tier_installer", properties -> new ItemExtraTierInstaller(fromTier, toTier, properties));
     }
 
     private static ItemRegistryObject<Item> registerCircuit(AdvancedTier tier) {
-        return EXTRA_ITEMS.register(tier.getLowerName() + "_control_circuit", tier);
+        return EXTRA_ITEMS.registerItem(tier.getLowerName() + "_control_circuit", properties -> new Item(properties) {
+
+            @Override
+            public Component getName(ItemStack stack) {
+                return super.getName(stack).copy().withStyle(style -> style.withColor(tier.getTextColor()));
+            }
+        });
     }
 
     private static ItemRegistryObject<ItemExtraAlloy> registerAlloy(ExtraAlloyTier tier, Rarity rarity) {
@@ -98,7 +116,7 @@ public class ExtraItems {
     }
 
     private static ItemRegistryObject<Item> registerResource(ResourceType type, IResource resource) {
-        return EXTRA_ITEMS.registerSimple(type.getRegistryPrefix() + "_" + resource.getRegistrySuffix(), properties -> resource.modifyProperties(properties, type));
+        return EXTRA_ITEMS.register(type.getRegistryPrefix() + "_" + resource.getRegistrySuffix());
     }
 
     public static void register(IEventBus eventBus) {

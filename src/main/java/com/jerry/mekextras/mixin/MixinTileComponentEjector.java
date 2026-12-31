@@ -1,6 +1,6 @@
 package com.jerry.mekextras.mixin;
 
-import com.jerry.mekextras.api.upgrade.ExtraUpgradeIds;
+import com.jerry.mekextras.api.upgrade.ExtraUpgrade;
 
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.component.TileComponentEjector;
@@ -24,7 +24,7 @@ public class MixinTileComponentEjector {
 
     @Inject(method = "outputItems", at = @At("TAIL"))
     private void mekextras$resetCreativeEjectionDelay(CallbackInfo ci) {
-        if (tile.supportsUpgrades() && tile.getUpgrades(tile.getUpgradeRegistry().getOrThrow(ExtraUpgradeIds.CREATIVE)) > 0) {
+        if (tile.supportsUpgrade(ExtraUpgrade.CREATIVE) && tile.getUpgrades(ExtraUpgrade.CREATIVE) > 0) {
             tickDelay = 0;
         }
     }

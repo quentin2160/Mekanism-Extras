@@ -6,7 +6,6 @@ import mekanism.api.IContentsListener;
 import mekanism.api.functions.ConstantPredicates;
 import mekanism.common.inventory.slot.InputInventorySlot;
 
-import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
@@ -19,12 +18,12 @@ public class StackableInputInventorySlot extends InputInventorySlot {
     private final ExtraFactoryTier tier;
 
     public static StackableInputInventorySlot at(ExtraFactoryTier tier, Predicate<ItemResource> validator, @Nullable IContentsListener listener,
-                                                 int x, int y, Section section) {
-        return new StackableInputInventorySlot(tier, validator, listener, x, y, section);
+                                                 int x, int y) {
+        return new StackableInputInventorySlot(tier, validator, listener, x, y);
     }
 
-    private StackableInputInventorySlot(ExtraFactoryTier tier, Predicate<ItemResource> validator, @Nullable IContentsListener listener, int x, int y, Section section) {
-        super(Item.ABSOLUTE_MAX_STACK_SIZE, ConstantPredicates.alwaysTrueBi(), validator, null, null, listener, x, y, section);
+    private StackableInputInventorySlot(ExtraFactoryTier tier, Predicate<ItemResource> validator, @Nullable IContentsListener listener, int x, int y) {
+        super(Item.ABSOLUTE_MAX_STACK_SIZE, ConstantPredicates.alwaysTrueBi(), validator, null, null, listener, x, y);
         this.tier = tier;
     }
 

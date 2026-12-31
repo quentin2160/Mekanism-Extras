@@ -2,7 +2,6 @@ package com.jerry.genextras.common.content.naquadah;
 
 import com.jerry.genextras.common.registries.GenExtraBlockTypes;
 import com.jerry.genextras.common.tile.naquadah.TileEntityNaquadahReactorController;
-
 import mekanism.common.MekanismLang;
 import mekanism.common.content.blocktype.BlockType;
 import mekanism.common.lib.math.voxel.VoxelCuboid;
@@ -15,12 +14,10 @@ import mekanism.common.lib.multiblock.FormationProtocol.FormationResult;
 import mekanism.common.lib.multiblock.FormationProtocol.StructureRequirement;
 import mekanism.common.lib.multiblock.Structure.Axis;
 import mekanism.common.lib.multiblock.StructureHelper;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-
 import java.util.EnumSet;
 import java.util.Objects;
 
@@ -48,7 +45,7 @@ public class NaquadahReactorValidator extends CuboidStructureValidator<NaquadahR
             Axis h = axis.horizontal(), v = axis.vertical();
             // Note: This ends up becoming immutable by doing this but that is fine and doesn't really matter
             pos = pos.subtract(cuboid.getMinPos());
-            return StructureRequirement.VALUES.get(ALLOWED_GRID[h.getCoord(pos)][v.getCoord(pos)]);
+            return StructureRequirement.REQUIREMENTS[ALLOWED_GRID[h.getCoord(pos)][v.getCoord(pos)]];
         }
         return super.getStructureRequirement(pos, cuboid);
     }

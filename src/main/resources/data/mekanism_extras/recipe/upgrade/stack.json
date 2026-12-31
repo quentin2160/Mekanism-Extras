@@ -13,9 +13,6 @@
   ],
   "result": {
     "count": 1,
-    "id": "mekanism:upgrade",
-    "components": {
-      "mekanism:upgrade_type": "mekanism_extras:stack"
-    }
+    "id": "mekanism_extras:upgrade_stack"
   }
 }

@@ -47,12 +47,11 @@ public class ExtraBinExtractRecipe extends ExtraBinRecipe {
         }
         // Display that our output will be the bottom stack
         ExtraComponentBackedBinInventorySlot slot = convertToSlot(ItemAccessUtils.sideEffectFreeAccess(binData));
-        ItemStack stack = slot.asItemStack();
-        if (stack.isEmpty()) {
+        ItemResource resource = slot.resource();
+        if (resource.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        int toExtract = Math.min(stack.count(), stack.getMaxStackSize());
-        return stack.copyWithCount(toExtract);
+        return resource.toStack((int) Math.min(slot.amountAsLong(), resource.getMaxStackSize()));
     }
 
     private ItemResource findBinData(CraftingInput inv) {

@@ -53,12 +53,10 @@ import mekanism.generators.common.registries.GeneratorsDamageTypes;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -77,7 +75,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map.Entry;
+import java.util.Map;
 import java.util.Set;
 
 public class NaquadahReactorMultiblockData extends MultiblockData {
@@ -194,7 +192,7 @@ public class NaquadahReactorMultiblockData extends MultiblockData {
                 return true;
             }
             return isReadyForReaction(Capabilities.CHEMICAL.getCapability(ItemAccessUtils.sideEffectFreeAccess(itemType)));
-        }, itemType -> itemType.has(GenExtraDataComponents.NAQUADAH_REACTION_STARTER), this, 85, 39, Section.FUEL));
+        }, itemType -> itemType.has(GenExtraDataComponents.NAQUADAH_REACTION_STARTER), this, 85, 39));
     }
 
     @Contract("null -> false")
@@ -267,21 +265,17 @@ public class NaquadahReactorMultiblockData extends MultiblockData {
         boolean needsPacket = super.tick(world);
         int fuelBurned = 0;
         try (Transaction transaction = Transaction.openRoot()) {
-            RegistryAccess registryAccess = world.registryAccess();
             // Only thermal transfer happens unless we're hot enough to burn.
             if (getPlasmaTemp() >= burnTemperature()) {
-                ChemicalResource reactorFuel = ChemicalUtils.getResource(registryAccess, ExtraChemicals.NAQUADAH_URANIUM_FUEL);
-                if (!reactorFuel.isEmpty()) {
-                    // If we're not burning, yet we need a hohlraum to ignite
-                    if (!isBurning()) {
-                        vaporiseHohlraum(transaction, reactorFuel);
-                    }
+                // If we're not burning, yet we need a hohlraum to ignite
+                if (!isBurning()) {
+                    vaporiseHohlraum(transaction);
+                }
 
-                    // Only inject fuel if we're burning
-                    if (isBurning()) {
-                        injectFuel(transaction, reactorFuel);
-                        fuelBurned = burnFuel(transaction);
-                    }
+                // Only inject fuel if we're burning
+                if (isBurning()) {
+                    injectFuel(transaction);
+                    fuelBurned = burnFuel(transaction);
                 }
                 if (fuelBurned == 0) {
                     setBurning(false);
@@ -294,7 +288,7 @@ public class NaquadahReactorMultiblockData extends MultiblockData {
             }
 
             // Perform the heat transfer calculations
-            transferHeat(registryAccess, transaction);
+            transferHeat(transaction);
 
             if (!energyOutputTargets.isEmpty() && !energyContainer.isEmpty()) {
                 EnergyUtils.emit(getActiveOutputs(energyOutputTargets), energyContainer, transaction);
@@ -322,17 +316,17 @@ public class NaquadahReactorMultiblockData extends MultiblockData {
     }
 
     @Override
-    protected void updateEjectors(ServerLevel level) {
+    protected void updateEjectors(Level level) {
         heatHandlers.clear();
         energyOutputTargets.clear();
         chemicalOutputTargets.clear();
-        for (Entry<BlockPos, ValveData> entry : valves.entrySet()) {
+        for (Map.Entry<BlockPos, ValveData> entry : valves.entrySet()) {
             TileEntityNaquadahReactorPort tile = WorldUtils.getTileEntity(TileEntityNaquadahReactorPort.class, level, entry.getKey());
             if (tile != null) {
                 heatHandlers.add(tile);
                 Direction side = entry.getValue().side;
-                tile.addEnergyTargetCapability(level, energyOutputTargets, side);
-                tile.addChemicalTargetCapability(level, chemicalOutputTargets, side);
+                tile.addEnergyTargetCapability(energyOutputTargets, side);
+                tile.addChemicalTargetCapability(chemicalOutputTargets, side);
             }
         }
     }
@@ -351,7 +345,8 @@ public class NaquadahReactorMultiblockData extends MultiblockData {
         }
     }
 
-    private void vaporiseHohlraum(TransactionContext transaction, ChemicalResource fuelType) {
+    private void vaporiseHohlraum(TransactionContext transaction) {
+        ChemicalResource fuelType = ExtraChemicals.NAQUADAH_URANIUM_FUEL.asResource();
         if (reactorSlot.resource().has(GenExtraDataComponents.NAQUADAH_REACTION_STARTER)) {
             ResourceHandler<ChemicalResource> handler = AutomatedResourceHandler.manual(Capabilities.CHEMICAL.getCapability(reactorSlot.asItemAccess()));
             if (isReadyForReaction(handler)) {
@@ -369,7 +364,8 @@ public class NaquadahReactorMultiblockData extends MultiblockData {
         }
     }
 
-    private void injectFuel(TransactionContext transaction, ChemicalResource fuelType) {
+    private void injectFuel(TransactionContext transaction) {
+        ChemicalResource fuelType = ExtraChemicals.NAQUADAH_URANIUM_FUEL.asResource();
         int amountNeeded = fuelTank.getNeededAsInt(fuelType);
         int amountAvailable = 2 * Math.min(injectionRate / 2, Math.min(naquadahTank.amountAsInt(), uraniumTank.amountAsInt()));
         int amountToInject = Math.min(amountNeeded, Math.min(amountAvailable, injectionRate));
@@ -405,7 +401,7 @@ public class NaquadahReactorMultiblockData extends MultiblockData {
         return fuelBurned;
     }
 
-    private void transferHeat(RegistryAccess registryAccess, TransactionContext transaction) {
+    private void transferHeat(TransactionContext transaction) {
         // Transfer from plasma to casing
         double plasmaCaseHeat = PLASMA_CASE_CONDUCTIVITY * (getPlasmaTemp() - heatCapacitor.getTemperature());
         if (Math.abs(plasmaCaseHeat) > HeatAPI.EPSILON) {
@@ -419,8 +415,7 @@ public class NaquadahReactorMultiblockData extends MultiblockData {
         if (!waterTank.isEmpty()) {
             double caseWaterHeat = GeneratorsExtraConfig.extraGenerators.reactorWaterHeatingRatio.get() * (heatCapacitor.getTemperature() - biomeAmbientTemp);
             if (caseWaterHeat > HeatAPI.EPSILON) {
-                ChemicalResource steam = ChemicalUtils.getResource(registryAccess, GenExtraChemicals.POLONIUM_CONTAINING_STEAM);
-                if (!steam.isEmpty()) {// Validate a datapack didn't remove steam as a chemical
+                ChemicalResource steam = GenExtraChemicals.POLONIUM_CONTAINING_STEAM.asResource();
                     try (Transaction subTransaction = Transaction.open(transaction)) {
                         int waterToVaporize = (int) (HeatUtils.getSteamEnergyEfficiency() * caseWaterHeat / HeatUtils.getWaterThermalEnthalpy());
                         int vaporized = waterTank.extract(waterTank.resource(), Math.min(waterToVaporize, steamTank.getNeededAsInt(steam)), subTransaction, AutomationType.INTERNAL);
@@ -433,7 +428,6 @@ public class NaquadahReactorMultiblockData extends MultiblockData {
                             subTransaction.commit();
                         }
                     }
-                }
             }
         }
 
@@ -511,10 +505,10 @@ public class NaquadahReactorMultiblockData extends MultiblockData {
     public void setInjectionRate(int rate, @Nullable TransactionContext transaction) {
         if (injectionRate != rate) {
             injectionRate = rate;
-            if (!isClientSide()) {
+            if (!isRemote()) {
                 ContainerType.FLUID.clampContents(waterTank, transaction);
                 ContainerType.CHEMICAL.clampContents(steamTank, transaction);
-                markForSave();
+                markDirty();
             }
         }
     }
@@ -535,7 +529,7 @@ public class NaquadahReactorMultiblockData extends MultiblockData {
     public void setBurning(boolean burn) {
         if (burning != burn) {
             burning = burn;
-            markForSave();
+            markDirty();
         }
     }
 
@@ -634,7 +628,7 @@ public class NaquadahReactorMultiblockData extends MultiblockData {
         protected void onRootCommit(Double originalState) {
             super.onRootCommit(originalState);
             if (!Mth.equal(originalState, temperature)) {
-                markForSave();
+                markDirty();
             }
         }
     }

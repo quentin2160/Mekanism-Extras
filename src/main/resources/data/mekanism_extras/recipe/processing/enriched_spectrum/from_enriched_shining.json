@@ -2,9 +2,8 @@
   "type": "mekanism:compressing",
   "chemical_input": {
     "amount": 1,
-    "ingredient": "mekanism:antimatter"
+    "chemical": "mekanism:antimatter"
   },
-  "experience": 5.0,
   "item_input": {
     "count": 1,
     "ingredient": "mekanism_extras:enriched_shining"

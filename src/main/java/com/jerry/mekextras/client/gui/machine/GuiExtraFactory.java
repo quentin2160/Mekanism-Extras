@@ -4,41 +4,41 @@ import com.jerry.mekextras.client.gui.element.tab.ExtraGuiSortingTab;
 import com.jerry.mekextras.common.tile.factory.TileEntityExtraFactory;
 import com.jerry.mekextras.common.tile.factory.TileEntityExtraItemStackChemicalToItemStackFactory;
 import com.jerry.mekextras.common.tile.factory.TileEntityExtraSawingFactory;
-
 import mekanism.api.recipes.cache.CachedRecipe.OperationTracker.RecipeError;
 import mekanism.client.gui.GuiConfigurableTile;
 import mekanism.client.gui.element.bar.GuiChemicalBar;
 import mekanism.client.gui.element.bar.GuiTankBar;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
-import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.progress.GuiProgress;
 import mekanism.client.gui.element.progress.ProgressType;
 import mekanism.client.gui.element.tab.GuiEnergyTab;
 import mekanism.common.inventory.container.tile.MekanismTileContainer;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
-
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-
 import org.jetbrains.annotations.Nullable;
+import mekanism.client.gui.element.GuiDumpButton;
+import mekanism.common.tier.FactoryTier;
+import mekanism.common.tile.interfaces.IHasDumpButton;
 
 public class GuiExtraFactory extends GuiConfigurableTile<TileEntityExtraFactory<?>, MekanismTileContainer<TileEntityExtraFactory<?>>> {
 
     @Nullable
-    private MekanismButton dumpButton;
+    private GuiDumpButton<?> dumpButton;
+
+    private static int calcHeight(MekanismTileContainer<TileEntityExtraFactory<?>> container) {
+        TileEntityExtraFactory<?> tile = container.getTileEntity();
+        return DEFAULT_IMAGE_HEIGHT + (tile.hasSecondaryResourceBar() ? 11 : tile instanceof TileEntityExtraSawingFactory ? 21 : 0);
+    }
 
     public GuiExtraFactory(MekanismTileContainer<TileEntityExtraFactory<?>> container, Inventory inv, Component title) {
-        TileEntityExtraFactory<?> tile = container.getTileEntity();
-        int index = tile.tier.ordinal();
-        int extraHeight = tile.hasSecondaryResourceBar() ? 11 : tile instanceof TileEntityExtraSawingFactory ? 21 : 0;
-        super(container, inv, title, DEFAULT_IMAGE_WIDTH + 72 + 38 * index, DEFAULT_IMAGE_HEIGHT + extraHeight);
+        super(container, inv, title, DEFAULT_IMAGE_WIDTH + 72 + 38 * container.getTileEntity().tier.ordinal(), calcHeight(container));
         inventoryLabelY = tile.hasSecondaryResourceBar() ? 85 : tile instanceof TileEntityExtraSawingFactory ? 95 : 75;
-        inventoryLabelX = 44 + 19 * index;
+        inventoryLabelX = 44 + 19 * tile.tier.ordinal();
         titleLabelY = 4;
         dynamicSlots = true;
     }
-
     @Override
     protected void addGuiElements() {
         super.addGuiElements();
@@ -52,7 +52,7 @@ public class GuiExtraFactory extends GuiConfigurableTile<TileEntityExtraFactory<
                 addRenderableWidget(new GuiChemicalBar(this, GuiTankBar.getProvider(factory.getChemicalTank(), tile.getChemicalTanks()), 7, 76,
                         210 + 38 * index, 4, true))
                         .warning(WarningType.NO_MATCHING_RECIPE, tile.getWarningCheck(RecipeError.NOT_ENOUGH_SECONDARY_INPUT, 0));
-                dumpButton = addRenderableWidget(dumpButton(220 + 38 * index, 76));
+                dumpButton = addRenderableWidget(new GuiDumpButton<>(this, (TileEntityExtraFactory<?> & IHasDumpButton) tile, 220 + 38 * index, 76));
             }
         }
 
@@ -68,9 +68,10 @@ public class GuiExtraFactory extends GuiConfigurableTile<TileEntityExtraFactory<
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         renderTitleText(guiGraphics);
         renderInventoryText(guiGraphics, dumpButton == null ? getImageWidth() : dumpButton.getRelativeX());
+        super.drawForegroundText(guiGraphics, mouseX, mouseY);
     }
 
     // 或许之后会用到它

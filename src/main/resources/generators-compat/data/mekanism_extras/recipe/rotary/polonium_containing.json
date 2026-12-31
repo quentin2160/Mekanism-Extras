@@ -1,6 +1,5 @@
 {
   "type": "mekanism:rotary",
-  "experience": 0.000100000005,
   "fluid_input": {
     "amount": 1,
     "ingredient": "mekanism_extras:polonium_containing_solution"
@@ -11,7 +10,7 @@
   },
   "chemical_input": {
     "amount": 1,
-    "ingredient": "mekanism_extras:polonium_containing_steam"
+    "chemical": "mekanism_extras:polonium_containing_steam"
   },
   "chemical_output": {
     "amount": 1,

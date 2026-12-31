@@ -1,12 +1,9 @@
 {
   "type": "mekanism:combining",
-  "category": "building",
-  "experience": 3.2,
   "extra_input": {
     "count": 1,
     "ingredient": "#c:end_stones"
   },
-  "group": "mekanism_extras:naquadah_ore",
   "main_input": {
     "count": 12,
     "ingredient": "#c:raw_materials/naquadah"

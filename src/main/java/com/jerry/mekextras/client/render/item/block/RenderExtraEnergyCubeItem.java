@@ -1,6 +1,5 @@
 package com.jerry.mekextras.client.render.item.block;
 
-import com.jerry.mekextras.client.registries.ExtraSpecialModelRendererTypes;
 import com.jerry.mekextras.common.registries.ExtraDataComponents;
 import com.jerry.mekextras.common.tier.ExtraEnergyCubeTier;
 import com.jerry.mekextras.common.tier.TierColor;
@@ -9,18 +8,20 @@ import mekanism.api.RelativeSide;
 import mekanism.client.ModelUtil;
 import mekanism.client.model.blockstate.EnergyCubeModel;
 import mekanism.client.render.MekanismRenderer;
-import mekanism.client.render.item.block.FoilableBlockModelRenderState;
 import mekanism.client.render.item.block.RenderEnergyCubeItem;
 import mekanism.client.render.item.block.RenderEnergyCubeItem.CubeState;
 import mekanism.common.component.component.AttachedSideConfig;
-import mekanism.common.component.containers.type.ContainerType;
 import mekanism.common.item.block.ItemBlockEnergyCube;
 import mekanism.common.lib.transmitter.TransmissionType;
 import mekanism.common.tile.TileEntityEnergyCube.CubeSideState;
 import mekanism.common.tile.component.config.DataType;
 import mekanism.common.tile.component.config.IPersistentConfigInfo;
 
+import mekanism.common.util.EnumUtils;
+import mekanism.common.util.StorageUtils;
+
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -59,10 +60,10 @@ public record RenderExtraEnergyCubeItem(SpecialModelRenderer<CubeState> renderer
         if (tier == null || !(stack.getItem() instanceof BlockItem item)) {
             return null;
         }
-        CubeSideState[] sideStates = new CubeSideState[RelativeSide.VALUES.size()];
-        AttachedSideConfig defaultConfig = tier.isCreative() ? ItemBlockEnergyCube.ALL_OUTPUT : ItemBlockEnergyCube.SIDE_CONFIG;
+        CubeSideState[] sideStates = new CubeSideState[EnumUtils.SIDES.length];
+        AttachedSideConfig defaultConfig = ItemBlockEnergyCube.SIDE_CONFIG;
         IPersistentConfigInfo sideConfig = AttachedSideConfig.getStoredConfigInfo(stack, defaultConfig, TransmissionType.ENERGY);
-        for (RelativeSide side : RelativeSide.VALUES) {
+        for (RelativeSide side : EnumUtils.SIDES) {
             DataType dataType = sideConfig.getDataType(side);
             CubeSideState state = CubeSideState.INACTIVE;
             if (dataType != DataType.NONE) {
@@ -71,7 +72,7 @@ public record RenderExtraEnergyCubeItem(SpecialModelRenderer<CubeState> renderer
             sideStates[side.ordinal()] = state;
         }
 
-        FoilableBlockModelRenderState modelRenderState = new FoilableBlockModelRenderState();
+        BlockModelRenderState modelRenderState = new BlockModelRenderState();
         BlockState blockState = item.getBlock().defaultBlockState();
         BlockStateModel blockStateModel = models().getBlockStateModelSet().get(blockState);
         if (blockStateModel instanceof EnergyCubeModel model) {
@@ -82,9 +83,9 @@ public record RenderExtraEnergyCubeItem(SpecialModelRenderer<CubeState> renderer
             mc().getBlockModelResolver().update(modelRenderState, blockState, ModelUtil.BLOCK_DISPLAY_NO_CONTEXT);
         }
 
-        float ticks = mc().gameRenderer.gameRenderState().levelRenderState.gameTime + MekanismRenderer.getPartialTick();
-        float energyRatio = (float) ContainerType.ENERGY.getRatio(stack);
-        return new CubeState(energyRatio > 0 ? TierColor.getPackedColor(tier, energyRatio) : null, ticks, modelRenderState);
+        float ticks = mc().levelRenderer.getTicks() + MekanismRenderer.getPartialTick();
+        float energyRatio = (float) StorageUtils.getEnergyRatio(stack);
+        return new CubeState(energyRatio > 0 ? TierColor.getPackedColor(tier, energyRatio) : null, ticks, stack.hasFoil(), modelRenderState);
     }
 
     private static ModelManager models() {
@@ -98,6 +99,7 @@ public record RenderExtraEnergyCubeItem(SpecialModelRenderer<CubeState> renderer
     public static final class Unbaked implements SpecialModelRenderer.Unbaked<CubeState> {
 
         public static final Unbaked INSTANCE = new Unbaked();
+        public static final MapCodec<Unbaked> MAP_CODEC = MapCodec.unit(INSTANCE);
 
         @Override
         public SpecialModelRenderer<CubeState> bake(BakingContext context) {
@@ -106,7 +108,7 @@ public record RenderExtraEnergyCubeItem(SpecialModelRenderer<CubeState> renderer
 
         @Override
         public MapCodec<Unbaked> type() {
-            return ExtraSpecialModelRendererTypes.ENERGY_CUBE.value();
+            return MAP_CODEC;
         }
     }
 }

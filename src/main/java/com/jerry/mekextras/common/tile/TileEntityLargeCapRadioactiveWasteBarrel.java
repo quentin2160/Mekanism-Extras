@@ -3,7 +3,6 @@ package com.jerry.mekextras.common.tile;
 import com.jerry.mekextras.common.block.attribute.ExtraAttribute;
 import com.jerry.mekextras.common.capabilities.chemical.StackedLargeCapWasteBarrel;
 import com.jerry.mekextras.common.tier.RadioactiveWasteBarrelTier;
-
 import mekanism.api.IConfigurable;
 import mekanism.api.IContentsListener;
 import mekanism.api.MekanismAPITags.Chemicals;
@@ -11,7 +10,6 @@ import mekanism.api.RelativeSide;
 import mekanism.api.SerializationConstants;
 import mekanism.api.chemical.ChemicalResource;
 import mekanism.api.chemical.IChemicalTank;
-import mekanism.api.math.MathUtils;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.capabilities.holder.container.IContainerHolder;
 import mekanism.common.capabilities.holder.container.MekContainerHelper;
@@ -22,8 +20,6 @@ import mekanism.common.integration.computer.SpecialComputerMethodWrapper.Compute
 import mekanism.common.integration.computer.annotation.WrappingComputerMethod;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.util.ResourceUtils;
-import mekanism.common.util.ValueUtils;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -38,7 +34,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-
 import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.Nullable;
 
@@ -133,14 +128,16 @@ public class TileEntityLargeCapRadioactiveWasteBarrel extends TileEntityMekanism
     }
 
     public double getChemicalScale() {
-        return MathUtils.divideToLevel(chemicalTank.amountAsLong(), chemicalTank.capacityAsLong(chemicalTank.resource()));
+        return chemicalTank.amountAsLong() / (double) chemicalTank.capacityAsLong(chemicalTank.resource());
     }
 
     @Override
     public InteractionResult onSneakRightClick(Level level, Player player) {
+        if (!level.isClientSide()) {
         setActive(!getActive());
         level.playSound(null, getBlockPos().getX(), getBlockPos().getY(), getBlockPos().getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.3F, 1);
-        return InteractionResult.SUCCESS_SERVER;
+        }
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -149,27 +146,17 @@ public class TileEntityLargeCapRadioactiveWasteBarrel extends TileEntityMekanism
     }
 
     @Override
-    public void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        processTicks = input.getIntOr(SerializationConstants.PROGRESS, 0);
-    }
-
-    @Override
-    public void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        output.putInt(SerializationConstants.PROGRESS, processTicks);
-    }
-
-    @Override
     public void writeReducedUpdatedTag(ValueOutput output) {
         super.writeReducedUpdatedTag(output);
-        ValueUtils.storeNonEmpty(output, SerializationConstants.CHEMICAL, chemicalTank);
+        output.putChild(SerializationConstants.CHEMICAL, chemicalTank);
+        output.putInt(SerializationConstants.PROGRESS, processTicks);
     }
 
     @Override
     public void handleUpdateTag(ValueInput input) {
         super.handleUpdateTag(input);
-        ValueUtils.readOrEmpty(input, SerializationConstants.CHEMICAL, chemicalTank);
+        input.readChild(SerializationConstants.CHEMICAL, chemicalTank);
+        processTicks = input.getIntOr(SerializationConstants.PROGRESS, processTicks);
     }
 
     @Override

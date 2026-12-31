@@ -3,7 +3,7 @@ package com.jerry.mekextras.client;
 import com.jerry.mekextras.MekanismExtras;
 import com.jerry.mekextras.client.registries.ExtraBlockEntityRenderers;
 import com.jerry.mekextras.client.registries.ExtraMenuScreens;
-import com.jerry.mekextras.client.registries.ExtraSpecialModelRendererTypes;
+import com.jerry.mekextras.client.render.item.block.RenderExtraEnergyCubeItem;
 import com.jerry.mekextras.common.ExtrasLang;
 
 import com.jerry.genextras.client.registries.GenExtraBlockEntityRenderers;
@@ -18,6 +18,9 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
@@ -27,12 +30,12 @@ import net.neoforged.neoforge.event.AddPackFindersEvent;
 public class MekanismExtrasClient {
 
     public MekanismExtrasClient(ModContainer modContainer, IEventBus modEventBus) {
-        ExtraBlockEntityRenderers.RENDERERS.register(modEventBus);
-        ExtraMenuScreens.SCREENS.register(modEventBus);
-        ExtraSpecialModelRendererTypes.RENDERER_TYPES.register(modEventBus);
+        modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class, ExtraBlockEntityRenderers::register);
+        modEventBus.addListener(RegisterMenuScreensEvent.class, ExtraMenuScreens::register);
+        modEventBus.addListener(RegisterSpecialModelRendererEvent.class, event -> event.register(MekanismExtras.rl("energy_cube"), RenderExtraEnergyCubeItem.Unbaked.MAP_CODEC));
         if (MekanismExtras.hooks.mekanismGenerators.isLoaded()) {
-            GenExtraBlockEntityRenderers.RENDERERS.register(modEventBus);
-            GenExtraMenuScreens.SCREENS.register(modEventBus);
+            modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class, GenExtraBlockEntityRenderers::register);
+            modEventBus.addListener(RegisterMenuScreensEvent.class, GenExtraMenuScreens::register);
         }
         // 注册neoforge自带的配置页面
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);

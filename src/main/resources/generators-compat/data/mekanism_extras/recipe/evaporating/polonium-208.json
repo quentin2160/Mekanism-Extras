@@ -1,6 +1,5 @@
 {
   "type": "mekanism:evaporating",
-  "experience": 0.00015,
   "input": {
     "amount": 10,
     "ingredient": "mekanism_extras:polonium_containing_solution"

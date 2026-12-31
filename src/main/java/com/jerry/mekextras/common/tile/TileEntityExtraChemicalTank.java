@@ -3,7 +3,6 @@ package com.jerry.mekextras.common.tile;
 import com.jerry.mekextras.common.block.attribute.ExtraAttribute;
 import com.jerry.mekextras.common.capabilities.chemical.ExtraChemicalTankChemicalTank;
 import com.jerry.mekextras.common.tier.ExtraChemicalTankTier;
-
 import mekanism.api.IContentsListener;
 import mekanism.api.SerializationConstants;
 import mekanism.api.chemical.IChemicalTank;
@@ -34,7 +33,6 @@ import mekanism.common.tile.prefab.TileEntityConfigurableMachine;
 import mekanism.common.upgrade.ChemicalTankUpgradeData;
 import mekanism.common.upgrade.IUpgradeData;
 import mekanism.common.util.ChemicalUtils;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup.Provider;
@@ -42,15 +40,28 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap.Builder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter.ScopedCollector;
-import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-
 import org.jetbrains.annotations.UnknownNullability;
+import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
+import java.util.Locale;
+import java.util.function.IntFunction;
+import mekanism.api.IIncrementalEnum;
+import mekanism.api.text.IHasTextComponent.IHasEnumNameTextComponent;
+import mekanism.api.text.ILangEntry;
+import mekanism.common.MekanismLang;
+import mekanism.common.util.NBTUtils;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ByIdMap;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.StringRepresentable;
 
 public class TileEntityExtraChemicalTank extends TileEntityConfigurableMachine implements IHasGasMode {
 
@@ -92,8 +103,8 @@ public class TileEntityExtraChemicalTank extends TileEntityConfigurableMachine i
     @Override
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSideWithItemConfig(this);
-        builder.addContainer(drainSlot = ChemicalInventorySlot.drain(chemicalTank, listener, 16, 16, Section.RESULT));
-        builder.addContainer(fillSlot = ChemicalInventorySlot.fill(chemicalTank, listener, 16, 48, Section.INPUT));
+        builder.addContainer(drainSlot = ChemicalInventorySlot.drain(chemicalTank, listener, 16, 16));
+        builder.addContainer(fillSlot = ChemicalInventorySlot.fill(chemicalTank, listener, 16, 48));
         drainSlot.setSlotType(ContainerSlotType.OUTPUT);
         drainSlot.setSlotOverlay(SlotOverlay.PLUS);
         fillSlot.setSlotType(ContainerSlotType.INPUT);
@@ -171,13 +182,13 @@ public class TileEntityExtraChemicalTank extends TileEntityConfigurableMachine i
     @Override
     public void writeSustainedData(ValueOutput output) {
         super.writeSustainedData(output);
-        output.store(SerializationConstants.DUMP_MODE, GasMode.CODEC, dumping);
+        NBTUtils.writeEnum(output, SerializationConstants.DUMP_MODE, dumping);
     }
 
     @Override
     public void readSustainedData(ValueInput input) {
         super.readSustainedData(input);
-        this.dumping = input.read(SerializationConstants.DUMP_MODE, GasMode.CODEC).orElse(GasMode.IDLE);
+        NBTUtils.setEnumIfPresent(input, SerializationConstants.DUMP_MODE, GasMode.BY_ID, mode -> dumping = mode);
     }
 
     @Override
@@ -189,7 +200,7 @@ public class TileEntityExtraChemicalTank extends TileEntityConfigurableMachine i
     @Override
     protected void applyImplicitComponents(DataComponentGetter input) {
         super.applyImplicitComponents(input);
-        dumping = input.getOrDefault(MekanismDataComponents.DUMP_MODE, GasMode.IDLE);
+        dumping = input.getOrDefault(MekanismDataComponents.DUMP_MODE, dumping);
     }
 
     @Override

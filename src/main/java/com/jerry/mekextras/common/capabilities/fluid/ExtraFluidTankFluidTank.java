@@ -1,25 +1,22 @@
 package com.jerry.mekextras.common.capabilities.fluid;
 
+import mekanism.common.capabilities.fluid.BasicFluidTank;
 import com.jerry.mekextras.common.tile.TileEntityExtraFluidTank;
-
 import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
 import mekanism.api.functions.ConstantPredicates;
 import mekanism.api.transaction.ITransactionHelper;
-import mekanism.common.capabilities.fluid.VariableCapacityFluidTank;
 import mekanism.common.util.WorldUtils;
-
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-
 import org.jetbrains.annotations.Range;
 import org.jspecify.annotations.Nullable;
-
 import java.util.Objects;
 import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
+import mekanism.common.tier.FluidTankTier;
 
-public class ExtraFluidTankFluidTank extends VariableCapacityFluidTank {
+public class ExtraFluidTankFluidTank extends BasicFluidTank {
 
     public static ExtraFluidTankFluidTank create(TileEntityExtraFluidTank tile, @Nullable IContentsListener listener) {
         Objects.requireNonNull(tile, "Fluid tank tile entity cannot be null");
@@ -31,7 +28,7 @@ public class ExtraFluidTankFluidTank extends VariableCapacityFluidTank {
     private ExtraFluidTankFluidTank(TileEntityExtraFluidTank tile, @Nullable IContentsListener listener) {
         LongSupplier gameTimeSupplier = tile::getGameTime;
         IntSupplier rateLimit = tile.tier::getTransferRate;
-        super(tile.tier::getCapacity, ConstantPredicates.alwaysTrueBi(), ConstantPredicates.alwaysTrueBi(), ConstantPredicates.alwaysTrue(),
+        super(tile.tier.getCapacity(), ConstantPredicates.alwaysTrueBi(), ConstantPredicates.alwaysTrueBi(), ConstantPredicates.alwaysTrue(),
                 // Only limit the internal rate to change the speed at which this can be filled or drained by an item
                 // stored in a slot
                 ITransactionHelper.INSTANCE.createInternalOnlyRateLimit(gameTimeSupplier, rateLimit),

@@ -3,9 +3,8 @@
   "duration": 3000,
   "chemical_input": {
     "amount": 1,
-    "ingredient": "mekanism:antimatter"
+    "chemical": "mekanism:antimatter"
   },
-  "experience": 1.0,
   "item_input": {
     "count": 1,
     "ingredient": "#c:storage_blocks/lead"

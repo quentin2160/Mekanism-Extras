@@ -39,6 +39,6 @@ public class ExtraStorageConfig extends BaseMekanismConfig {
 
     @Override
     public Type getConfigType() {
-        return Type.SYNCED;
+        return Type.SERVER;
     }
 }

@@ -4,7 +4,6 @@ import com.jerry.genextras.client.gui.element.GuiNaquadahReactorTab;
 import com.jerry.genextras.client.gui.element.GuiNaquadahReactorTab.NaquadahReactorTab;
 import com.jerry.genextras.common.content.naquadah.NaquadahReactorMultiblockData;
 import com.jerry.genextras.common.tile.naquadah.TileEntityNaquadahReactorController;
-
 import mekanism.client.gui.element.gauge.GaugeType;
 import mekanism.client.gui.element.gauge.GuiChemicalGauge;
 import mekanism.client.gui.element.gauge.GuiEnergyGauge;
@@ -19,7 +18,6 @@ import mekanism.common.inventory.container.tile.EmptyTileContainer;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.UnitDisplayUtils.TemperatureUnit;
 import mekanism.generators.common.GeneratorsLang;
-
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -40,7 +38,7 @@ public class GuiNaquadahReactorHeat extends GuiNaquadahReactorInfo {
 
             @Override
             public TextureAtlasSprite getIcon() {
-                return MekanismRenderer.getFluidTexture(Fluids.LAVA, FluidTextureType.STILL);
+                return MekanismRenderer.getBaseFluidTexture(Fluids.LAVA, FluidTextureType.STILL);
             }
 
             @Override
@@ -66,7 +64,7 @@ public class GuiNaquadahReactorHeat extends GuiNaquadahReactorInfo {
 
             @Override
             public TextureAtlasSprite getIcon() {
-                return MekanismRenderer.getFluidTexture(Fluids.LAVA, FluidTextureType.STILL);
+                return MekanismRenderer.getBaseFluidTexture(Fluids.LAVA, FluidTextureType.STILL);
             }
 
             @Override

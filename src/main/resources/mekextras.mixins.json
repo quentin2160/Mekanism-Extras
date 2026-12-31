@@ -8,7 +8,6 @@
     "MixinBlockEnergyCube",
     "MixinBufferedResourceTransmitter",
     "MixinFactory",
-    "MixinFluidTankInteractions",
     "MixinLogisticalTransporterBase",
     "MixinMachineEnergyContainer",
     "MixinMekanismBlockTypes",
@@ -20,6 +19,8 @@
     "MixinTurbineChemicalTank",
     "MixinTurbineMultiblockData",
     "MixinUniversalCable",
+    "MixinUpgrade",
+    "MixinUpgradeUtils",
     "resource.ore.MixinOreType"
   ],
   "client": [

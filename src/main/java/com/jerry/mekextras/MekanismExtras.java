@@ -5,20 +5,29 @@ import com.jerry.mekextras.common.command.builders.ExtraBuilders.NaquadahReactor
 import com.jerry.mekextras.common.command.builders.ExtraBuilders.ReinforcedMatrixBuilder;
 import com.jerry.mekextras.common.config.ExtraConfig;
 import com.jerry.mekextras.common.integration.ExtrasHooks;
+import com.jerry.mekextras.common.item.block.machine.ItemBlockExtraFluidTank.FluidTankCauldronInteraction;
+import com.jerry.mekextras.common.item.block.machine.ItemBlockExtraFluidTank.FluidTankItemDispenseBehavior;
 import com.jerry.mekextras.common.lib.multiblock.ExtraMultiblocks;
 import com.jerry.mekextras.common.network.ExtraPacketHandler;
 import com.jerry.mekextras.common.registries.*;
+
+import com.jerry.genextras.common.registries.GenExtraFluids;
 
 import mekanism.common.Mekanism;
 import mekanism.common.base.IModModule;
 import mekanism.common.command.CommandMek;
 import mekanism.common.command.builders.BuildCommand;
 import mekanism.common.lib.Version;
+import mekanism.common.registration.impl.BlockRegistryObject;
 
+import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
@@ -51,10 +60,12 @@ public class MekanismExtras implements IModModule {
         versionNumber = new Version(modContainer);
         ExtraConfig.registerConfigs(modContainer);
         NeoForge.EVENT_BUS.addListener(this::registerCommands);
+        modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(ExtraConfig::onConfigLoad);
         ExtraItems.register(modEventBus);
         ExtraBlocks.register(modEventBus);
         ExtraFluids.register(modEventBus);
+        ExtraChemicals.register(modEventBus);
         ExtraContainerTypes.register(modEventBus);
         ExtraTileEntityTypes.register(modEventBus);
         ExtraCreativeTabs.register(modEventBus);
@@ -76,6 +87,27 @@ public class MekanismExtras implements IModModule {
 
     public static Identifier rl(String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    }
+
+    private void commonSetup(FMLCommonSetupEvent event) {
+        // Mekanism 26.1 registers dispenser behaviors from code rather than from the datapack.
+        event.enqueueWork(() -> {
+            ExtraFluids.EXTRA_FLUIDS.registerBucketDispenserBehavior();
+            if (hooks.mekanismGenerators.isLoaded()) {
+                GenExtraFluids.GEN_EXTRA_FLUIDS.registerBucketDispenserBehavior();
+            }
+            registerFluidTankBehaviors(ExtraBlocks.ABSOLUTE_FLUID_TANK, ExtraBlocks.SUPREME_FLUID_TANK, ExtraBlocks.COSMIC_FLUID_TANK, ExtraBlocks.INFINITE_FLUID_TANK);
+        });
+    }
+
+    private static void registerFluidTankBehaviors(BlockRegistryObject<?, ?>... tanks) {
+        for (BlockRegistryObject<?, ?> tank : tanks) {
+            Item item = tank.getItemHolder().value();
+            DispenserBlock.registerBehavior(item, FluidTankItemDispenseBehavior.INSTANCE);
+            CauldronInteractions.EMPTY.put(item, FluidTankCauldronInteraction.INSTANCE);
+            CauldronInteractions.WATER.put(item, FluidTankCauldronInteraction.INSTANCE);
+            CauldronInteractions.LAVA.put(item, FluidTankCauldronInteraction.INSTANCE);
+        }
     }
 
     private void registerCommands(RegisterCommandsEvent event) {

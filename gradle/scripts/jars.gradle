@@ -42,3 +42,8 @@ afterEvaluate {
         ])
     }
 }
+
+// The MIT licence asks for its text to be shipped with every copy.
+tasks.named('jar') {
+    from 'LICENSE'
+}

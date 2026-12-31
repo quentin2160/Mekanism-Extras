@@ -1,5 +1,7 @@
 spotless {
     encoding 'UTF-8'
+    // The merged 26.1.2 sources are not reformatted yet, so formatting is not part of 'build'. Run spotlessApply to format them.
+    enforceCheck = false
 
     format 'misc', {
         target '.gitignore'

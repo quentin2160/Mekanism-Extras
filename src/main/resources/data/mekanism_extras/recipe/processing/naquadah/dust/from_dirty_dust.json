@@ -1,8 +1,5 @@
 {
   "type": "mekanism:enriching",
-  "category": "efficiency",
-  "experience": 0.8,
-  "group": "mekanism_extras:dust_naquadah",
   "input": {
     "count": 1,
     "ingredient": "#mekanism:dirty_dusts/naquadah"

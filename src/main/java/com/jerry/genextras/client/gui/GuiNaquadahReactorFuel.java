@@ -5,7 +5,6 @@ import com.jerry.genextras.client.gui.element.GuiNaquadahReactorTab.NaquadahReac
 import com.jerry.genextras.common.network.to_server.PacketGenExtraGuiInteract;
 import com.jerry.genextras.common.network.to_server.PacketGenExtraGuiInteract.GenExtraGuiInteraction;
 import com.jerry.genextras.common.tile.naquadah.TileEntityNaquadahReactorController;
-
 import mekanism.client.gui.element.gauge.GaugeType;
 import mekanism.client.gui.element.gauge.GuiChemicalGauge;
 import mekanism.client.gui.element.progress.GuiProgress;
@@ -15,7 +14,6 @@ import mekanism.common.inventory.container.tile.EmptyTileContainer;
 import mekanism.common.network.PacketUtils;
 import mekanism.common.util.text.InputValidator;
 import mekanism.generators.common.GeneratorsLang;
-
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -44,10 +42,10 @@ public class GuiNaquadahReactorFuel extends GuiNaquadahReactorInfo {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics) {
-        super.extractLabels(graphics);
-        drawScrollingString(graphics, GeneratorsLang.REACTOR_INJECTION_RATE.translate(tile.getMultiblock().getInjectionRate()), 0, 35, TextAlignment.CENTER, titleTextColor(), 16, false);
-        drawScrollingString(graphics, GeneratorsLang.REACTOR_EDIT_RATE.translate(), 4, 117, TextAlignment.RIGHT, titleTextColor(), 99, 2, false);
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        drawScrollingString(guiGraphics, GeneratorsLang.REACTOR_INJECTION_RATE.translate(tile.getMultiblock().getInjectionRate()), 0, 35, TextAlignment.CENTER, titleTextColor(), 16, false);
+        drawScrollingString(guiGraphics, GeneratorsLang.REACTOR_EDIT_RATE.translate(), 4, 117, TextAlignment.RIGHT, titleTextColor(), 99, 2, false);
+        super.drawForegroundText(guiGraphics, mouseX, mouseY);
     }
 
     private void setInjection(GuiTextField injectionRateField) {

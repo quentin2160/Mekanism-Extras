@@ -11,6 +11,7 @@ import net.neoforged.fml.config.ModConfig.Type;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.Builder;
 import net.neoforged.neoforge.fluids.FluidInstance;
+import net.neoforged.neoforge.fluids.FluidType;
 
 public class ExtraGeneratorsConfig extends BaseMekanismConfig {
 
@@ -58,10 +59,10 @@ public class ExtraGeneratorsConfig extends BaseMekanismConfig {
         reactorWaterHeatingRatio = CachedDoubleValue.wrap(this, GenExtraConfigTranslations.SERVER_REACTOR_HEATING_RATE.applyToBuilder(builder)
                 .defineInRange("waterHeatingRatio", 0.3D, 0D, 1D));
         reactorFuelCapacity = CachedLongValue.wrap(this, GenExtraConfigTranslations.SERVER_REACTOR_FUEL_CAPACITY.applyToBuilder(builder)
-                .defineInRange("fuelCapacity", FluidInstance.BUCKET_VOLUME, 2, 1_000L * FluidInstance.BUCKET_VOLUME));
+                .defineInRange("fuelCapacity", FluidType.BUCKET_VOLUME, 2, 1_000L * FluidType.BUCKET_VOLUME));
         reactorEnergyCapacity = CachedLongValue.define(this, builder, GenExtraConfigTranslations.SERVER_REACTOR_ENERGY_CAPACITY,
                 "energyCapacity", 10_000_000_000L, 1, Long.MAX_VALUE);
-        long baseMaxWater = 1_000L * FluidInstance.BUCKET_VOLUME;
+        long baseMaxWater = 1_000L * FluidType.BUCKET_VOLUME;
         reactorWaterPerInjection = CachedLongValue.wrap(this, GenExtraConfigTranslations.SERVER_REACTOR_WATER_INJECTION.applyToBuilder(builder)
                 .defineInRange("waterPerInjection", baseMaxWater, 1, Long.MAX_VALUE / NaquadahReactorMultiblockData.MAX_INJECTION));
         reactorSteamPerInjection = CachedLongValue.wrap(this, GenExtraConfigTranslations.SERVER_REACTOR_STEAM_INJECTION.applyToBuilder(builder)
@@ -92,6 +93,6 @@ public class ExtraGeneratorsConfig extends BaseMekanismConfig {
 
     @Override
     public Type getConfigType() {
-        return Type.SYNCED;
+        return Type.SERVER;
     }
 }

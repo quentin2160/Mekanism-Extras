@@ -39,7 +39,7 @@ public final class ExtraTransmitterUpgrade {
     public static <A, N extends DynamicBufferedNetwork<A, N, B, T>, B, T extends BufferedTransmitter<A, N, B, T>> void saveShares(
                                                                                                                                   DynamicBufferedNetwork<A, N, B, T> network, BlockPos trigger, Level level) {
         try (Transaction transaction = TransactionHelper.openTransactionSafe()) {
-            network.validateSaveShares(Objects.requireNonNull(network.getTransmitter(trigger)), level, transaction);
+            network.validateSaveShares(Objects.requireNonNull(network.getTransmitter(trigger)), transaction);
             transaction.commit();
         }
     }

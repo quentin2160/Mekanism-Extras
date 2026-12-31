@@ -14,4 +14,12 @@ public class ExtraThermodynamicConductor extends ThermodynamicConductor implemen
     public ExtraThermodynamicConductor(Holder<Block> blockProvider, TileEntityTransmitter tile) {
         super(blockProvider, tile);
     }
+
+    @Override
+    public void onContentsChanged() {
+        // Loading the stored heat fires this before the tile has a level, which would make vanilla discard the block entity.
+        if (getTransmitterTile().hasLevel()) {
+            super.onContentsChanged();
+        }
+    }
 }

@@ -2,9 +2,8 @@
   "type": "mekanism:washing",
   "chemical_input": {
     "amount": 1,
-    "ingredient": "mekanism_extras:dirty_naquadah"
+    "chemical": "mekanism_extras:dirty_naquadah"
   },
-  "experience": 0.0008,
   "fluid_input": {
     "amount": 5,
     "ingredient": "#c:water"

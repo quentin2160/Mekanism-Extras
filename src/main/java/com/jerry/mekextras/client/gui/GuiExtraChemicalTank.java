@@ -1,7 +1,6 @@
 package com.jerry.mekextras.client.gui;
 
 import com.jerry.mekextras.common.tile.TileEntityExtraChemicalTank;
-
 import mekanism.api.chemical.ChemicalResource;
 import mekanism.api.chemical.IChemicalTank;
 import mekanism.client.gui.GuiConfigurableTile;
@@ -15,13 +14,12 @@ import mekanism.common.MekanismLang;
 import mekanism.common.inventory.container.tile.MekanismTileContainer;
 import mekanism.common.inventory.warning.IWarningTracker;
 import mekanism.common.util.text.TextUtils;
-
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-
 import java.util.ArrayList;
 import java.util.List;
+import mekanism.common.tier.ChemicalTankTier;
 
 public class GuiExtraChemicalTank extends GuiConfigurableTile<TileEntityExtraChemicalTank, MekanismTileContainer<TileEntityExtraChemicalTank>> {
 
@@ -53,9 +51,10 @@ public class GuiExtraChemicalTank extends GuiConfigurableTile<TileEntityExtraChe
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics) {
-        renderTitleText(graphics);
-        renderInventoryText(graphics, 85);
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        renderTitleText(guiGraphics);
+        renderInventoryText(guiGraphics, 85);
+        super.drawForegroundText(guiGraphics, mouseX, mouseY);
     }
 
     @Override

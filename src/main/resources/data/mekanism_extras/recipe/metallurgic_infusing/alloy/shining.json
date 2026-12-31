@@ -2,9 +2,8 @@
   "type": "mekanism:metallurgic_infusing",
   "chemical_input": {
     "amount": 160,
-    "ingredient": "#mekanism_extras:shining"
+    "tag": "mekanism_extras:shining"
   },
-  "experience": 0.7,
   "item_input": {
     "count": 1,
     "ingredient": "#mekanism_extras:alloys/thermonuclear"

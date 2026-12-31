@@ -2,7 +2,6 @@ package com.jerry.mekextras.common.tile.factory;
 
 import com.jerry.mekextras.api.recipes.cache.StackableItemStackConstantChemicalToObjectCachedRecipe;
 import com.jerry.mekextras.common.inventory.slot.chemical.ExtraChemicalInventorySlot;
-
 import mekanism.api.IContentsListener;
 import mekanism.api.SerializationConstants;
 import mekanism.api.chemical.BasicChemicalTank;
@@ -12,7 +11,6 @@ import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalTank;
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.api.recipes.ItemStackChemicalToItemStackRecipe;
-import mekanism.api.recipes.book.MekanismBookCategory;
 import mekanism.api.recipes.cache.CachedRecipe;
 import mekanism.api.recipes.cache.CachedRecipe.OperationTracker.RecipeError;
 import mekanism.api.recipes.cache.ItemStackConstantChemicalToObjectCachedRecipe.ChemicalUsageMultiplier;
@@ -20,8 +18,6 @@ import mekanism.api.recipes.cache.TwoInputCachedRecipe;
 import mekanism.api.recipes.inputs.IInputHandler;
 import mekanism.api.recipes.inputs.InputHelper;
 import mekanism.api.recipes.vanilla_input.SingleItemChemicalRecipeInput;
-import mekanism.api.upgrade.Upgrade;
-import mekanism.api.upgrade.UpgradeIds;
 import mekanism.client.recipe_viewer.type.RVRecipeTypeWrapper;
 import mekanism.client.recipe_viewer.type.RecipeViewerRecipeType;
 import mekanism.common.Mekanism;
@@ -48,13 +44,9 @@ import mekanism.common.tile.prefab.TileEntityAdvancedElectricMachine;
 import mekanism.common.upgrade.AdvancedMachineUpgradeData;
 import mekanism.common.upgrade.IUpgradeData;
 import mekanism.common.util.StatUtils;
-import mekanism.common.util.UpgradeUtils;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup.Provider;
-import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Recipe.BookInfo;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -64,21 +56,26 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-
 import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.Nullable;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import mekanism.api.Upgrade;
+import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
+import mekanism.common.block.attribute.Attribute;
+import mekanism.common.block.attribute.AttributeFactoryType;
+import mekanism.common.recipe.MekanismRecipeType;
+import mekanism.common.util.MekanismUtils;
+import net.minecraft.core.HolderLookup;
 
 // Compressing, injecting, purifying, infusing
-public class TileEntityExtraItemStackChemicalToItemStackFactory<BOOK_CATEGORY extends MekanismBookCategory, BOOK_INFO extends BookInfo<BOOK_CATEGORY>>
-                                                               extends TileEntityExtraItemToItemFactory<BOOK_CATEGORY, BOOK_INFO, ItemStackChemicalToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO>> implements IHasDumpButton,
-                                                               ItemChemicalRecipeLookupHandler<ItemStackChemicalToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO>>, ConstantUsageRecipeLookupHandler {
+public class TileEntityExtraItemStackChemicalToItemStackFactory extends TileEntityExtraItemToItemFactory<ItemStackChemicalToItemStackRecipe> implements IHasDumpButton,
+      ItemChemicalRecipeLookupHandler<ItemStackChemicalToItemStackRecipe>, ConstantUsageRecipeLookupHandler {
 
-    private static final CheckRecipeType<Item, ItemResource, Chemical, ChemicalResource, ItemStackChemicalToItemStackRecipe<?, ?>, ItemResource> CAN_OUTPUT_STACK = (recipe, input, extra, outputContents) -> outputContents.isEmpty() || outputContents.matches(recipe.getOutput(input, extra));
+    private static final CheckRecipeType<Item, ItemResource, Chemical, ChemicalResource, ItemStackChemicalToItemStackRecipe, ItemResource> CAN_OUTPUT_STACK =
+          (recipe, input, extra, outputContents) -> outputContents.isEmpty() || outputContents.matches(recipe.getOutput(input, extra));
     private static final List<RecipeError> TRACKED_ERROR_TYPES = List.of(
             RecipeError.NOT_ENOUGH_ENERGY,
             RecipeError.NOT_ENOUGH_INPUT,
@@ -106,11 +103,7 @@ public class TileEntityExtraItemStackChemicalToItemStackFactory<BOOK_CATEGORY ex
 
     public TileEntityExtraItemStackChemicalToItemStackFactory(Holder<Block> blockProvider, BlockPos pos, BlockState state) {
         super(blockProvider, pos, state, TRACKED_ERROR_TYPES, GLOBAL_ERROR_TYPES);
-        chemicalInputHandler = InputHelper.getInputHandler(chemicalTank, RecipeError.NOT_ENOUGH_SECONDARY_INPUT);
-        for (int i = 0; i < recipeContainers.length; i++) {
-            // Add the chemical tank to the input recipe containers
-            recipeContainers[i] = recipeContainers[i].withExtraInput(chemicalTank);
-        }
+        chemicalInputHandler = InputHelper.getConstantInputHandler(chemicalTank);
         if (allowExtractingChemical()) {
             configComponent.setupIOConfig(TransmissionType.CHEMICAL, chemicalTank).setCanEject(false);
         } else {
@@ -136,7 +129,7 @@ public class TileEntityExtraItemStackChemicalToItemStackFactory<BOOK_CATEGORY ex
         // as maybe the valid recipes have changed, and we need to sort again and have all recipes know they may need to
         // be rechecked
         // if they are not still valid
-        long capacity = 256L * (type == FactoryType.INFUSING ? TileEntityMetallurgicInfuser.MAX_INFUSE : TileEntityAdvancedElectricMachine.MAX_GAS);
+        long capacity = 256L * (Attribute.getOrThrow(getBlockHolder(), AttributeFactoryType.class).getFactoryType() == FactoryType.INFUSING ? TileEntityMetallurgicInfuser.MAX_INFUSE : TileEntityAdvancedElectricMachine.MAX_GAS);
         if (allowExtractingChemical()) {
             chemicalTank = BasicChemicalTank.create(capacity * tier.processes, this::containsRecipeB, markAllMonitorsChanged(listener));
         } else {
@@ -173,14 +166,14 @@ public class TileEntityExtraItemStackChemicalToItemStackFactory<BOOK_CATEGORY ex
     }
 
     @Override
-    protected int getNeededInput(ItemStackChemicalToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO> recipe, ItemResource inputType) {
+    protected int getNeededInput(ItemStackChemicalToItemStackRecipe recipe, ItemResource inputType) {
         return recipe.getItemInput().getNeededAmount(inputType);
     }
 
     @Override
-    protected boolean isCachedRecipeValid(@Nullable CachedRecipe<ItemStackChemicalToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO>> cached, ItemResource itemType) {
+    protected boolean isCachedRecipeValid(@Nullable CachedRecipe<ItemStackChemicalToItemStackRecipe> cached, ItemResource itemType) {
         if (cached != null) {
-            ItemStackChemicalToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO> cachedRecipe = cached.getRecipe();
+            ItemStackChemicalToItemStackRecipe cachedRecipe = cached.getRecipe();
             return cachedRecipe.getItemInput().testType(itemType) && (chemicalTank.isEmpty() || cachedRecipe.getChemicalInput().testType(chemicalTank.resource()));
         }
         return false;
@@ -188,8 +181,9 @@ public class TileEntityExtraItemStackChemicalToItemStackFactory<BOOK_CATEGORY ex
 
     @Nullable
     @Override
-    protected RecipeHolder<ItemStackChemicalToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO>> findRecipe(ItemResource fallbackInput, IInventorySlot outputSlot, @Nullable IInventorySlot secondaryOutputSlot) {
-        return getRecipeType().getInputCache().findTypeBasedRecipeHolder(level, fallbackInput, chemicalTank.resource(), outputSlot.resource(), CAN_OUTPUT_STACK);
+    protected ItemStackChemicalToItemStackRecipe findRecipe(ItemResource fallbackInput, IInventorySlot outputSlot, @Nullable IInventorySlot secondaryOutputSlot) {
+        //TODO: Give it something that is not empty when we don't have a stored gas stack for getting the output?
+        return getRecipeType().getInputCache().findTypeBasedRecipe(level, fallbackInput, chemicalTank.resource(), outputSlot.resource(), CAN_OUTPUT_STACK);
     }
 
     @Override
@@ -198,14 +192,19 @@ public class TileEntityExtraItemStackChemicalToItemStackFactory<BOOK_CATEGORY ex
     }
 
     @Override
-    public IMekanismRecipeTypeProvider<SingleItemChemicalRecipeInput, BOOK_CATEGORY, BOOK_INFO, ItemStackChemicalToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO>, ItemChemical<ItemStackChemicalToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO>>> getRecipeType() {
-        return recipeViewerType().vanillaProvider();
+    public IMekanismRecipeTypeProvider<SingleItemChemicalRecipeInput, ItemStackChemicalToItemStackRecipe, ItemChemical<ItemStackChemicalToItemStackRecipe>> getRecipeType() {
+        return switch (type) {
+            case COMPRESSING -> MekanismRecipeType.COMPRESSING;
+            case INFUSING -> MekanismRecipeType.METALLURGIC_INFUSING;
+            case INJECTING -> MekanismRecipeType.INJECTING;
+            case PURIFYING -> MekanismRecipeType.PURIFYING;
+            default -> throw new IllegalStateException("Unhandled factory type");
+        };
     }
 
     @Override
-    @SuppressWarnings({ "unchecked", "rawtypes" })
-    public RVRecipeTypeWrapper<SingleItemChemicalRecipeInput, BOOK_CATEGORY, BOOK_INFO, ItemStackChemicalToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO>, ItemChemical<ItemStackChemicalToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO>>> recipeViewerType() {
-        return (RVRecipeTypeWrapper) switch (type) {
+    public IRecipeViewerRecipeType<ItemStackChemicalToItemStackRecipe> recipeViewerType() {
+        return switch (type) {
             case COMPRESSING -> RecipeViewerRecipeType.COMPRESSING;
             case INFUSING -> RecipeViewerRecipeType.METALLURGIC_INFUSING;
             case INJECTING -> RecipeViewerRecipeType.INJECTING;
@@ -215,7 +214,9 @@ public class TileEntityExtraItemStackChemicalToItemStackFactory<BOOK_CATEGORY ex
     }
 
     private boolean allowExtractingChemical() {
-        return type == FactoryType.COMPRESSING || type == FactoryType.INFUSING;
+        //Note: We can't use type directly as when this is being used for creating the chemical tank the type field hasn't been set yet
+        FactoryType factoryType = Attribute.getOrThrow(getBlockHolder(), AttributeFactoryType.class).getFactoryType();
+        return factoryType == FactoryType.COMPRESSING || factoryType == FactoryType.INFUSING;
     }
 
     private boolean useStatisticalMechanics() {
@@ -224,20 +225,28 @@ public class TileEntityExtraItemStackChemicalToItemStackFactory<BOOK_CATEGORY ex
 
     @Nullable
     @Override
-    public RecipeHolder<ItemStackChemicalToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO>> getRecipe(int cacheIndex) {
+    public ItemStackChemicalToItemStackRecipe getRecipe(int cacheIndex) {
         return findFirstRecipe(inputHandlers[cacheIndex], chemicalInputHandler);
     }
 
     @Override
-    public CachedRecipe<ItemStackChemicalToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO>> createNewCachedRecipe(ItemStackChemicalToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO> recipe, int cacheIndex, ContextMap recipeContext) {
-        CachedRecipe<ItemStackChemicalToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO>> cachedRecipe;
+    public CachedRecipe<ItemStackChemicalToItemStackRecipe> createNewCachedRecipe(ItemStackChemicalToItemStackRecipe recipe, int cacheIndex) {
+        CachedRecipe<ItemStackChemicalToItemStackRecipe> cachedRecipe;
         if (recipe.perTickUsage()) {
             cachedRecipe = new StackableItemStackConstantChemicalToObjectCachedRecipe<>(recipe, recheckAllRecipeErrors[cacheIndex], inputHandlers[cacheIndex], chemicalInputHandler,
                     chemicalUsageMultiplier, used -> usedSoFar[cacheIndex] = used, outputHandlers[cacheIndex]);
         } else {
             cachedRecipe = new TwoInputCachedRecipe<>(recipe, recheckAllRecipeErrors[cacheIndex], inputHandlers[cacheIndex], chemicalInputHandler, outputHandlers[cacheIndex]);
         }
-        return setCommonSettings(cachedRecipe, cacheIndex);
+        return cachedRecipe
+              .setErrorsChanged(errors -> errorTracker.onErrorsChanged(errors, cacheIndex))
+              .setCanHolderFunction(this::canFunction)
+              .setActive(active -> setActiveState(active, cacheIndex))
+              .setEnergyRequirements(energyContainer::getEnergyPerTick, energyContainer)
+              .setRequiredTicks(this::getTicksRequired)
+              .setOnFinish(this::markForSave)
+              .setOperatingTicksChanged(operatingTicks -> progress[cacheIndex] = operatingTicks)
+              .setBaselineMaxOperations(this::getOperationsPerTick);
     }
 
     @Override
@@ -276,15 +285,15 @@ public class TileEntityExtraItemStackChemicalToItemStackFactory<BOOK_CATEGORY ex
     }
 
     @Override
-    public void recalculateUpgrades(HolderGetter<Upgrade> upgrades, Holder<Upgrade> upgrade, int totalInstalled) {
-        if (upgrade.is(UpgradeIds.SPEED) || upgrade.is(UpgradeIds.CHEMICAL) && supportsUpgrade(upgrade)) {
+    public void recalculateUpgrades(Upgrade upgrade) {
+        super.recalculateUpgrades(upgrade);
+        if (upgrade == Upgrade.SPEED || upgrade == Upgrade.CHEMICAL && supportsUpgrade(Upgrade.CHEMICAL)) {
             if (useStatisticalMechanics()) {
-                chemicalPerTickMeanMultiplier = UpgradeUtils.getGasPerTickMeanMultiplier(upgrades, this);
+                chemicalPerTickMeanMultiplier = MekanismUtils.getGasPerTickMeanMultiplier(this);
             } else {
-                baseTotalUsage = UpgradeUtils.getBaseUsage(upgrades, this, BASE_TICKS_REQUIRED);
+                baseTotalUsage = MekanismUtils.getBaseUsage(this, BASE_TICKS_REQUIRED);
             }
         }
-        super.recalculateUpgrades(upgrades, upgrade, totalInstalled);
     }
 
     @Override
@@ -301,8 +310,8 @@ public class TileEntityExtraItemStackChemicalToItemStackFactory<BOOK_CATEGORY ex
     }
 
     @Override
-    public AdvancedMachineUpgradeData getUpgradeData(Provider provider) {
-        return new AdvancedMachineUpgradeData(provider, redstone, getControlType(), energyContainer, recipeCacheLookupMonitors, usedSoFar, chemicalTank, extraSlot, energySlot,
+    public AdvancedMachineUpgradeData getUpgradeData(HolderLookup.Provider provider) {
+        return new AdvancedMachineUpgradeData(provider, redstone, getControlType(), energyContainer, progress, usedSoFar, chemicalTank, extraSlot, energySlot,
                 inputSlots, outputSlots, isSorting(), getComponents(), problemPath());
     }
 

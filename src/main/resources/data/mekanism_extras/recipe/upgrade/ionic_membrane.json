@@ -13,9 +13,6 @@
   ],
   "result": {
     "count": 1,
-    "id": "mekanism:upgrade",
-    "components": {
-      "mekanism:upgrade_type": "mekanism_extras:ionic_membrane"
-    }
+    "id": "mekanism_extras:upgrade_ionic_membrane"
   }
 }

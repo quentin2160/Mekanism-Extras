@@ -22,36 +22,6 @@ public class ExtraMachine<TILE extends TileEntityMekanism> extends Machine<TILE>
         super(tileEntitySupplier, description);
     }
 
-    // BlockType indexes attributes by their concrete class. Both the item and the placed
-    // machine ask for AttributeEnergy, even when the buffer scales with concurrent operations.
-    @Override
-    public boolean has(Class<? extends Attribute> type) {
-        return type == AttributeEnergy.class && super.has(ScaledEnergy.class) || super.has(type);
-    }
-
-    @Override
-    public <A extends Attribute> @Nullable A get(Class<A> type) {
-        if (type == AttributeEnergy.class && super.has(ScaledEnergy.class)) {
-            return type.cast(super.get(ScaledEnergy.class));
-        }
-        return super.get(type);
-    }
-
-    public static final class ScaledEnergy extends AttributeEnergy {
-
-        private final LongUnaryOperator scale;
-
-        public ScaledEnergy(IntSupplier usage, IntSupplier baseTicksRequired, LongUnaryOperator scale) {
-            super(usage, baseTicksRequired);
-            this.scale = scale;
-        }
-
-        @Override
-        public long getMultiplier(int ticksRequired) {
-            return scale.applyAsLong(super.getMultiplier(ticksRequired));
-        }
-    }
-
     public static class ExtraFactoryMachine<TILE extends TileEntityMekanism> extends ExtraMachine<TILE> {
 
         public ExtraFactoryMachine(Supplier<TileEntityTypeRegistryObject<TILE>> tileEntitySupplier, ILangEntry description, FactoryType factoryType) {

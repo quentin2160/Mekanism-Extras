@@ -4,7 +4,6 @@ import com.jerry.mekextras.common.block.attribute.ExtraAttribute;
 import com.jerry.mekextras.common.inventory.slot.ExtraBinInventorySlot;
 import com.jerry.mekextras.common.tier.ExtraBinTier;
 import com.jerry.mekextras.common.upgrade.ExtraBinUpgradeData;
-
 import mekanism.api.IConfigurable;
 import mekanism.api.IContentsListener;
 import mekanism.api.SerializationConstants;
@@ -25,7 +24,6 @@ import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.upgrade.BinUpgradeData;
 import mekanism.common.upgrade.IUpgradeData;
 import mekanism.common.util.MekanismUtils;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -47,7 +45,6 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-
 import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.Nullable;
 
@@ -109,7 +106,7 @@ public class TileEntityExtraBin extends TileEntityMekanism implements IConfigura
                     targetInventory = Capabilities.ITEM.createCache(level, getBlockPos().below(), Direction.UP);
                 }
                 try (Transaction transaction = Transaction.openRoot()) {
-                    TransitResponse response = request.eject(this, level, targetInventory.getCapability(), 1, null, transaction);
+                    TransitResponse response = request.eject(this, targetInventory.getCapability(), 1, null, transaction);
                     if (response.useAll(transaction)) {
                         transaction.commit();
                     }
@@ -130,7 +127,7 @@ public class TileEntityExtraBin extends TileEntityMekanism implements IConfigura
     public InteractionResult onSneakRightClick(Level level, Player player) {
         setActive(!getActive());
         level.playSound(null, getBlockPos().getX(), getBlockPos().getY(), getBlockPos().getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.3F, 1);
-        return InteractionResult.SUCCESS_SERVER;
+        return InteractionResult.SUCCESS;
     }
 
     @Override

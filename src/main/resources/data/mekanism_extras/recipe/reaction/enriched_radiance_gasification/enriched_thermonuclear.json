@@ -1,23 +1,20 @@
 {
   "type": "mekanism:reaction",
   "duration": 60,
-  "experience": 0.8,
   "fluid_input": {
     "amount": 120,
     "ingredient": "#c:lava"
   },
   "chemical_input": {
     "amount": 120,
-    "ingredient": "mekanism_extras:molten_thermonuclear"
+    "chemical": "mekanism_extras:molten_thermonuclear"
   },
   "item_input": {
     "count": 1,
     "ingredient": "#mekanism_extras:enriched/radiance"
   },
-  "output": {
-    "item": {
-      "count": 1,
-      "id": "mekanism_extras:enriched_thermonuclear"
-    }
+  "item_output": {
+    "count": 1,
+    "id": "mekanism_extras:enriched_thermonuclear"
   }
 }

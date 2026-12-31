@@ -3,7 +3,6 @@ package com.jerry.mekextras.common.inventory.slot;
 import com.jerry.mekextras.common.attachments.containers.item.ExtraComponentBackedBinInventorySlot;
 import com.jerry.mekextras.common.item.block.ItemBlockExtraBin;
 import com.jerry.mekextras.common.tier.ExtraBinTier;
-
 import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
 import mekanism.api.SerializationConstants;
@@ -12,19 +11,18 @@ import mekanism.api.resource.IResourceContainer;
 import mekanism.api.resource.ResourceContainerWrapper;
 import mekanism.common.inventory.slot.BasicInventorySlot;
 import mekanism.common.item.block.ItemBlockBin;
-
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.TransferPreconditions;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-
 import org.jetbrains.annotations.Range;
 import org.jspecify.annotations.Nullable;
-
 import java.util.Objects;
 import java.util.function.Predicate;
+import mekanism.common.inventory.container.slot.InventoryContainerSlot;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 public class ExtraBinInventorySlot extends BasicInventorySlot {
 
@@ -38,7 +36,7 @@ public class ExtraBinInventorySlot extends BasicInventorySlot {
     private final LockTypeJournal lockTypeJournal = new LockTypeJournal();
 
     private ExtraBinInventorySlot(@Nullable IContentsListener listener, ExtraBinTier tier) {
-        super(tier.getCapacity(), ConstantPredicates.alwaysTrueBi(), ConstantPredicates.alwaysTrueBi(), validator, null, null, listener, 0, 0, null);
+        super(tier.getCapacity(), ConstantPredicates.alwaysTrueBi(), ConstantPredicates.alwaysTrueBi(), validator, null, null, listener, 0, 0);
         obeyStackLimit = false;
     }
 
@@ -59,6 +57,11 @@ public class ExtraBinInventorySlot extends BasicInventorySlot {
         return super.insert(resource, amount, transaction, automationType);
     }
 
+    @Nullable
+    @Override
+    public InventoryContainerSlot createContainerSlot() {
+        return null;
+    }
     /// Modifies the lock state of the slot.
     ///
     /// @param lock if the slot should be locked

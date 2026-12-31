@@ -1,5 +1,6 @@
 package com.jerry.mekextras.common.integration;
 
+import com.jerry.genextras.common.registries.GenExtraChemicals;
 import com.jerry.genextras.common.config.GeneratorsExtraConfig;
 import com.jerry.genextras.common.content.GenExtraMultiblocks;
 import com.jerry.genextras.common.registries.*;
@@ -58,6 +59,7 @@ public class ExtrasHooks {
             // 注册mod资源
             GenExtraDataComponents.register(modEventBus);
             GenExtraItems.GEN_EXTRA_ITEMS.register(modEventBus);
+            GenExtraChemicals.GEN_EXTRA_CHEMICALS.register(modEventBus);
             GenExtraBlocks.GEN_EXTRA_BLOCKS.register(modEventBus);
             GenExtraFluids.GEN_EXTRA_FLUIDS.register(modEventBus);
             GenExtraContainerTypes.GEN_EXTRA_CONTAINER_TYPE.register(modEventBus);

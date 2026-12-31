@@ -20,15 +20,15 @@ import java.util.Arrays;
 public abstract class MixinOreType {
 
     @Invoker("<init>")
-    private static OreType mekextras$create(String name, int ordinal, IResource resource, float smeltingXp, BaseOreConfig... configs) {
+    private static OreType mekextras$create(String name, int ordinal, IResource resource, BaseOreConfig... configs) {
         throw new AssertionError();
     }
 
-    // Insert the new value before Mekanism derives both VALUES and CODEC from the enum array.
+    // Insert the new value before Mekanism builds the CODEC and EnumUtils copies the values.
     @ModifyExpressionValue(method = "<clinit>", at = @At(value = "INVOKE", target = "Lmekanism/common/resource/ore/OreType;$values()[Lmekanism/common/resource/ore/OreType;"))
     private static OreType[] mekextras$appendNaquadah(OreType[] ores) {
         OreType[] expanded = Arrays.copyOf(ores, ores.length + 1);
-        ExtraOreType.NAQUADAH = mekextras$create("NAQUADAH", ores.length, ExtrasResource.NAQUADAH, 0.6F,
+        ExtraOreType.NAQUADAH = mekextras$create("NAQUADAH", ores.length, ExtrasResource.NAQUADAH,
                 new BaseOreConfig("small", 8, 0, 4, HeightShape.TRAPEZOID, OreAnchor.absolute(-62), OreAnchor.absolute(-59)),
                 new BaseOreConfig("middle", 24, 0, 6, HeightShape.TRAPEZOID, OreAnchor.absolute(10), OreAnchor.absolute(30)));
         expanded[ores.length] = ExtraOreType.NAQUADAH;

@@ -81,7 +81,7 @@ public enum ExtraBinTier implements IAdvancedStorageTier, TooltipProvider {
     @Override
     public void addToTooltip(TooltipContext context, Consumer<Component> builder, TooltipFlag flag, DataComponentGetter components) {
         var items = components.get(MekanismDataComponents.ATTACHED_ITEMS);
-        if (items != null && items.hasNonEmptyContents()) {
+        if (items != null && !items.containers().isEmpty() && !items.get(0).isEmpty()) {
             var contents = items.get(0);
             builder.accept(MekanismLang.STORING.translateColored(EnumColor.BRIGHT_GREEN, EnumColor.GRAY, contents.resource()));
             builder.accept(MekanismLang.ITEM_AMOUNT.translateColored(EnumColor.PURPLE, EnumColor.GRAY, TextUtils.format(contents.amount())));

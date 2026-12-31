@@ -43,7 +43,7 @@ public final class MatrixJadeTooltip extends Element {
 
     @Override
     public Component getNarration() {
-        return bar.getText(false);
+        return bar.getText();
     }
 
     @Override
